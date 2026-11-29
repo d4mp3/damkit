@@ -172,6 +172,8 @@ def main() -> int:
         failures.append("bare agent name 'platform-reviewer' should be restricted")
     if decide("npx eslint --fix .", "damkit:frontend-reviewer") != "deny":
         failures.append("frontend-reviewer should be restricted")
+    if decide("git checkout -- src", "damkit:slice-tracer") != "deny":
+        failures.append("slice-tracer should be restricted")
     for f in failures:
         print("FAIL", f)
     total = len(ALLOW) + len(DENY) + 5

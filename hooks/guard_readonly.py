@@ -29,6 +29,7 @@ READONLY_AGENTS = {
     "code-reviewer",
     "frontend-reviewer",
     "test-runner",
+    "slice-tracer",
 }
 
 SEPARATORS = {";", "&&", "||", "|", "&", "(", ")", "|&", ";;"}

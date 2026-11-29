@@ -19,7 +19,8 @@ All text in the repo, including README and docs/, is in English (ADR-0018).
   questions for a blind `/research` in a fresh session) and `to-design-discussion` (after
   `/grill-with-docs` → document for a code-owner review → `/to-spec`), plus `split-pr` (large
   branch → stack of small PRs → `/code-review` per PR, ADR-0029), `merge-stack` (reviewed stack →
-  PRs merged one at a time on green CI, ADR-0030) and `setup-damkit`
+  PRs merged one at a time on green CI, ADR-0030), `code-reading-map` (unfamiliar repo →
+  `docs/reading-map.md` → `to-research-questions` for the first ticket, ADR-0031) and `setup-damkit`
   (project `CLAUDE.md` and `.claude/settings.json` → `/setup-matt-pocock-skills`, ADR-0019, ADR-0024). They read Matt's
   `docs/agents/*.md` and use his terms; a new step follows the same rules.
 - Skills and agents don't assume a language, domain, country, CRS or cluster for the user's projects:

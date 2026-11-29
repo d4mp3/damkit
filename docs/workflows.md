@@ -16,6 +16,7 @@ and a name like **`damkit:test-runner`** means a subagent that Claude delegates 
 | A small feature or bugfix that fits one session | [Everyday change](#everyday-change) |
 | A feature that needs a spec and spans several sessions | [Larger feature](#larger-feature) |
 | Several tickets with all their blockers closed | [Parallel tickets](#parallel-tickets) |
+| A repo you have to learn before working in it | [Reading an unfamiliar codebase](#reading-an-unfamiliar-codebase) |
 | A ticket in code that you or the session don't know yet | [Ticket in unfamiliar code](#ticket-in-unfamiliar-code) |
 | A design to show the code owner before the spec | [Design review by the code owner](#design-review-by-the-code-owner) |
 | A branch or PR too large to review in one piece | [Splitting a large PR](#splitting-a-large-pr) |
@@ -184,6 +185,29 @@ axes are reported separately and never merged or ranked together.
 - A worker that finds an open blocker or no agreed seams stops with `Status: blocked` instead of guessing.
 - Do overlapping tickets one at a time, even when neither formally blocks the other: shared files,
   or consecutive steps of one migration.
+
+## Reading an unfamiliar codebase
+
+**When:** you join a repo, or inherit one, and want to learn how it works before taking tickets in it.
+
+1. **You** run `/damkit:code-reading-map`, or `/damkit:code-reading-map <path>` for one subsystem.
+2. **Claude** does recon without reading logic (README, tree, manifests, deploy config, git
+   hotspots) and inventories the entry points by type: routes, CLI commands, consumers, scheduled
+   jobs, framework hooks, migrations, scripts. In a large repo, **`Explore`** sub-agents search
+   one type each.
+3. **Claude** reads the models and schemas, then traces one vertical slice per entry point,
+   opening every step. With more than about 5 slices, **`damkit:slice-tracer`** sub-agents trace
+   them in parallel, and Claude checks every pointer they return before it goes into the map.
+4. **Claude** appends each checked slice to `docs/reading-map.md` and finishes with the reading
+   order and a one-hour path at the top.
+5. **You** read the slices in order with a debugger, stopping at the breakpoints each one lists.
+6. A ticket in this code next: [Ticket in unfamiliar code](#ticket-in-unfamiliar-code).
+
+**Watch out:**
+- Steps marked `⚠ unverified` are where the code picks a path at runtime. Confirm them in the debugger.
+- Run the skill again after larger changes: it updates the map from its `Mapped at` commit and
+  marks new and changed slices instead of rewriting it.
+- The map isn't a glossary. Terms belong in `CONTEXT.md`, through `/grill-with-docs`.
 
 ## Ticket in unfamiliar code
 
