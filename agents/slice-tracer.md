@@ -16,7 +16,9 @@ one costs the whole slice.
 
 The parent gives you: the entry point and where it is registered (`path:line`), the entry points
 it stands for if it is a group, the domain entities table (or the path to it), and the repo's
-`CONTEXT.md` if there is one. Use its vocabulary.
+`CONTEXT.md` if there is one. Use its vocabulary. For a module map it also gives the module's
+paths: that is your boundary. For a feature map it gives the main entity and its state field:
+report every step that changes them.
 
 ## Method
 
@@ -28,19 +30,24 @@ it stands for if it is a group, the domain entities table (or the path to it), a
    is not a step.
 3. **Stop at the effect**: a write, an emitted event, a network call, a file, a response. Follow
    a side branch (a signal receiver, a task enqueued) one level, and name it rather than tracing
-   it further; it may be its own slice.
+   it further; it may be its own slice. **With a boundary**, trace fully inside it; outside, write
+   one step where the path enters and one for each exit, and stop there.
 4. **Where the code picks a path at runtime** (dynamic dispatch, a class from env or settings,
    reflection, a string-keyed registry, code outside the repo), don't pick one. Write the step as
    `⚠ unverified: <why>` with the candidates you found and where each is defined.
 5. **Find the tests** that exercise this slice: by route or command name, by the fixture, by the
    functions on the path. Name the one to read first.
-6. **Pick 1–3 breakpoints** where the state is worth seeing, and say what to look at there.
+6. **Follow the main failure path** one level: retries, the error state, what the caller sees.
+7. **Pick 1–3 breakpoints** where the state is worth seeing, and say what to look at there.
 
 Read only what the path needs. Skip helpers the path doesn't call, and read long files by range.
 
 ## Report
 
-Return only the slice, in this format, under ~60 lines. No code excerpts: pointers and one-line reasons.
+Return only the slice, in this format, under ~60 lines. No code excerpts: pointers and one-line
+reasons. Keep every pointer in its own backticks, a step exactly as `` `path:line` → `name` `` and a
+test as `` `path::test_name` ``: the parent checks them with a script, and a pointer in another
+form goes unchecked.
 
 ```
 ### Slice: <name>
@@ -59,6 +66,8 @@ N. `path:line` → `function` → effect: <the write, event or call>
 **Tests:** `path::test_name` (read first), …
 **Breakpoints**
 - `path:line`: <what to inspect>
+**On failure:** <retries, the error state, what the caller sees>
+**Leads to:** <the task it enqueues, the event it emits, the record a later job picks up, or "none">
 **Traps:** <decorators, middleware, signals, framework transactions, retries, lazy loading>
 **Unverified:** <each ⚠ step and why, or "none">
 **Possible slices found on the way:** <side branches worth their own slice, or "none">

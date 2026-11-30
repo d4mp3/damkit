@@ -1,13 +1,24 @@
 # Reading map template
 
-Write `docs/reading-map.md` with these sections in this order. Leave out a section only when the
-repo has nothing for it, and say so in one line. Pointers are `path:line` relative to the repo root.
+Write the map with these sections in this order. Leave out a section only when the repo has
+nothing for it, and say so in one line. Pointers are `path:line` relative to the repo root, each
+in its own backticks, a step as `` `path:line` → `name` ``: the checker script reads that form.
+
+Sections that depend on the scope:
+
+| Scope | Summary heading | Adds | Replaces Hotspots with |
+|---|---|---|---|
+| repo | The system in brief | | |
+| module | The module in brief | Boundary | |
+| feature | The feature in brief | Feature scope, Flow, Lifecycle | History |
 
 <map-template>
 
-# Reading map: <project or subsystem>
+# Reading map: <project, module or feature>
 
-**Mapped at:** `<short sha>` (<YYYY-MM-DD>) · **Scope:** <whole repo, or the subsystem>
+**Mapped at:** `<short sha>` (<YYYY-MM-DD>) · **Scope:** <whole repo · the module's paths · feature: <the behaviour in one sentence>>
+**Status:** <in progress (N of M slices traced) · updating from `<old sha>` (N of M re-traced) · complete>
+**Repo map:** <`docs/reading-map.md`, in a module or feature map when it exists>
 
 ## If you have one hour
 
@@ -22,6 +33,43 @@ repo has nothing for it, and say so in one line. Pointers are `path:line` relati
 **Hotspots** (most changed files, lockfiles and generated files excluded):
 `path` (N commits), …
 
+**History** (feature map: commits that built or changed the feature):
+`<sha>` <subject>, …
+
+## Feature scope
+
+**In:** `POST /exports` (starts it), `build_export` task (enqueued by it), `GET /exports/<id>/file` (delivers the result)
+**Adjacent, not traced:** `import_layers` (writes the tables the export reads, another job)
+
+## Flow
+
+1. `POST /exports` (slice 1) → enqueues `build_export`
+2. `build_export` (slice 2) → writes the file, sets `Export.status = done` → emails the link
+3. `GET /exports/<id>/file` (slice 3) → streams the file
+
+## Lifecycle of `Export`
+
+| State | Set at | Slice |
+|---|---|---|
+| `pending` | `exports/services.py:40` | 1 |
+| `running` | `exports/tasks.py:22` | 2 |
+| `done` / `failed` | `exports/tasks.py:61` / `:70` | 2 |
+
+## Boundary
+
+**Used by** (callers outside the module):
+
+| Module API | Called from | Slice |
+|---|---|---|
+| `billing.charge` | `orders/services.py:88`, `subscriptions/tasks.py:40` | 2 |
+
+**Relies on** (calls out of the module):
+
+| Target | Called at | Kind |
+|---|---|---|
+| `payments.client.post` | `billing/gateway.py:30` | external API |
+| `orders.Order` | `billing/models.py:12` (FK) | foreign entity |
+
 ## Entry points
 
 | Type | Entry point | Registered at | Slice |
@@ -29,6 +77,7 @@ repo has nothing for it, and say so in one line. Pointers are `path:line` relati
 | HTTP | `POST /orders` | `orders/urls.py:12` | 3 |
 | CLI | `import-layers` | `cli/main.py:40` | 5 |
 | Scheduled | `cleanup_expired` (daily 03:00) | `config/celery.py:58` | not traced: <reason> |
+| HTTP | `GET /orders/<id>/invoice` | `orders/urls.py:15` | pending |
 | Queue consumers | none found | searched `@shared_task`, `consumer`, `subscribe` | |
 
 ## Domain data
@@ -68,6 +117,8 @@ repo has nothing for it, and say so in one line. Pointers are `path:line` relati
 - `orders/services.py:82`: the validated payload and the customer it resolved
 - `orders/models.py:96`: which signal receivers run after the save
 
+**On failure:** <retries, the error state, what the user sees, compensation>
+**Leads to:** <the slice this one hands over to and how: task enqueued, event emitted, record picked up by a job>
 **Traps:** <decorators, middleware, signals, framework transactions, retries, lazy loading>
 
 ## Not traced

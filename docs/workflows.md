@@ -17,6 +17,9 @@ and a name like **`damkit:test-runner`** means a subagent that Claude delegates 
 | A feature that needs a spec and spans several sessions | [Larger feature](#larger-feature) |
 | Several tickets with all their blockers closed | [Parallel tickets](#parallel-tickets) |
 | A repo you have to learn before working in it | [Reading an unfamiliar codebase](#reading-an-unfamiliar-codebase) |
+| One module of a repo you have to learn, or a map limited to it | [Reading an unfamiliar codebase](#reading-an-unfamiliar-codebase), with the module as the argument |
+| How one feature works end to end, to read or debug it yourself | [Reading an unfamiliar codebase](#reading-an-unfamiliar-codebase), with the feature as the argument |
+| A quick question about how something works | Ask in the session. For an answer file with citations, Matt's `/research`. |
 | A ticket in code that you or the session don't know yet | [Ticket in unfamiliar code](#ticket-in-unfamiliar-code) |
 | A design to show the code owner before the spec | [Design review by the code owner](#design-review-by-the-code-owner) |
 | A branch or PR too large to review in one piece | [Splitting a large PR](#splitting-a-large-pr) |
@@ -188,25 +191,46 @@ axes are reported separately and never merged or ranked together.
 
 ## Reading an unfamiliar codebase
 
-**When:** you join a repo, or inherit one, and want to learn how it works before taking tickets in it.
+**When:** you join a repo, or inherit one, and want to learn how it works before taking tickets
+in it; or you need only one module of it, or one feature traced end to end.
 
-1. **You** run `/damkit:code-reading-map`, or `/damkit:code-reading-map <path>` for one subsystem.
+1. **You** run `/damkit:code-reading-map` for the whole repo,
+   `/damkit:code-reading-map <module path or name>` for one module, or
+   `/damkit:code-reading-map <feature>` (e.g. `GeoPackage export`) for one feature. Claude says
+   which scope it picked and asks when the argument could be a module or a feature.
 2. **Claude** does recon without reading logic (README, tree, manifests, deploy config, git
    hotspots) and inventories the entry points by type: routes, CLI commands, consumers, scheduled
-   jobs, framework hooks, migrations, scripts. In a large repo, **`Explore`** sub-agents search
-   one type each.
+   jobs, framework hooks, migrations, scripts. For a module it also searches the rest of the repo
+   for code that calls the module. For a feature it searches by the feature's names (glossary, UI
+   copy, route and task names, the commits that built it) and lists what belongs to it and what
+   is only adjacent, asking when a large part could go either way. In a large repo, **`Explore`** sub-agents search one type each.
 3. **Claude** reads the models and schemas, then traces one vertical slice per entry point,
    opening every step. With more than about 5 slices, **`damkit:slice-tracer`** sub-agents trace
-   them in parallel, and Claude checks every pointer they return before it goes into the map.
-4. **Claude** appends each checked slice to `docs/reading-map.md` and finishes with the reading
-   order and a one-hour path at the top.
+   them in parallel. Claude appends each slice to the map and checks its pointers with a script that
+   prints only the ones that don't match the code.
+4. **Claude** traces at most 10 slices per session. With more left, it stops and says how many are
+   done; **You** run `/clear` and the same command again, and Claude continues from the map file.
+   The session that traces the last slice adds the reading order and a one-hour path at the top. The whole repo goes to `docs/reading-map.md`, a module to
+   `docs/reading-map-<module>.md`, a feature to `docs/reading-map-<feature>.md`.
 5. **You** read the slices in order with a debugger, stopping at the breakpoints each one lists.
 6. A ticket in this code next: [Ticket in unfamiliar code](#ticket-in-unfamiliar-code).
 
 **Watch out:**
 - Steps marked `⚠ unverified` are where the code picks a path at runtime. Confirm them in the debugger.
+- Start in a fresh session. The map's `Status` line shows how far a run got; a run cut off
+  anywhere resumes from the file. For another budget, say so: "trace 20 slices in this session".
 - Run the skill again after larger changes: it updates the map from its `Mapped at` commit and
-  marks new and changed slices instead of rewriting it.
+  marks new and changed slices instead of rewriting it. Check `docs/reading-map*.md` first: a map
+  that already exists is updated, not started over.
+- A module map adds a **Boundary** section: who calls the module from outside and what it calls
+  outside itself. Slices start at an outside trigger, but only the steps inside the module are
+  traced in full. A module with no routes of its own still gets slices through its callers.
+- A feature map follows the paths across modules in the order things happen, failure paths
+  included, and adds the chain of slices (Flow) and the states of the main entity (Lifecycle).
+  Check its **Feature scope** list first: it says what was counted as part of the feature.
+- A plain "how does X work?" doesn't start the skill. Ask for a feature map, or call it directly.
+- Each scope has its own file, and a run updates only the file of its scope: a module or feature
+  run never touches the repo map. To update a map, run the skill again with the same argument.
 - The map isn't a glossary. Terms belong in `CONTEXT.md`, through `/grill-with-docs`.
 
 ## Ticket in unfamiliar code
