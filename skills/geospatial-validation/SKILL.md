@@ -1,3 +1,8 @@
+---
+name: geospatial-validation
+description: Use when building or changing tools that validate geospatial data - GeoPackage/Shapefile/GeoJSON/FlatGeobuf/GeoParquet inputs, geometry validity, CRS checks, topology rules, YAML-defined validation rules, immutability/change detection between dataset versions, reporting errors per layer and feature, or serving validation results through an API or on a map.
+---
+
 # Geospatial data validation
 
 The project's ADRs and CONTEXT.md win over this file. The contracts below (error record shape, exit codes, rule format) are defaults to propose while grilling or writing the spec, not facts: once the project records its own decision, follow that and use its terms (e.g. its word for a dataset, a rule or a finding) instead of the ones here.
