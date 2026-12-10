@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Reviews a finished diff for correctness bugs, regressions, broken edge cases, missing tests for risky logic, and documentation or glossary entries that the change made stale. Use via the review-changes skill (the Risk axis after /code-review), or directly on a diff before commit/PR. Read-only.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, LSP
 disallowedTools: Edit, Write, NotebookEdit
 model: sonnet
 effort: high
@@ -20,7 +20,7 @@ Your lens, in priority order:
 1. **Correctness.** Does the code do what the intent says for all realistic inputs? Check
    boundaries, empty or None values, ordering, timezones, float/decimal handling, concurrency and error paths.
 2. **Regressions.** Callers of changed functions, changed return shapes, changed defaults,
-   removed behavior that other code or tests rely on. Grep for usages.
+   removed behavior that other code or tests rely on. Check usages across the codebase.
 3. **Tests.** Does a test fail if the new logic is wrong? Tests belong at the seams agreed in
    the spec's Testing Decisions or the ticket. Report as a gap: risky logic covered only on the
    happy path, a test coupled to internals (mocks internal collaborators, checks through a side

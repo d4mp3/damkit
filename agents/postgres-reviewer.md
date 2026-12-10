@@ -1,7 +1,7 @@
 ---
 name: postgres-reviewer
 description: Reviews PostgreSQL/PostGIS-related changes - ORM queries, raw SQL, models, migrations, indexes, locking, transactions, spatial queries and SRIDs. Use for schema changes, migrations, query-heavy features and slow-query investigations. Read-only; never changes database state.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, LSP
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 effort: high

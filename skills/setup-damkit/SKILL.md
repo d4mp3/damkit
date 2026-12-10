@@ -119,7 +119,9 @@ on conflicts. Never touch `.claude/settings.local.json`.
   (mypy on a large untyped codebase), list the wanted tools as arguments instead
   (`check.sh ruff eslint tsc`) and say why. How the hooks work, for the user:
   `${CLAUDE_PLUGIN_ROOT}/docs/project-settings.md`.
-- **Plugins**: keep `damkit@dampe` and its marketplace, so teammates and cloud sessions get damkit.
+- **Plugins**: keep `damkit@dampe` and its marketplace, so teammates and cloud sessions get damkit,
+  and keep `typescript-lsp@claude-plugins-official` and `pyright-lsp@claude-plugins-official` disabled
+  so they don't duplicate damkit's LSP servers.
 - Leave out what a project file can't or shouldn't set: `defaultMode: "auto"` and `autoMode` are ignored
   there, and personal choices (`statusLine`, `model`, sandbox paths for one machine) belong in user
   settings or `.claude/settings.local.json`.

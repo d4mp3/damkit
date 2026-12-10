@@ -1,7 +1,7 @@
 ---
 name: security-reviewer
 description: Reviews changes for exploitable application-security issues - authn/authz, IDOR, injection, SSRF, unsafe file handling, secrets exposure, insecure config, CI/CD and dependency risks. Use after changes touching endpoints, permissions, user input, file uploads/parsing, subprocesses, settings, secrets, CI workflows or dependencies. Read-only.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, LSP
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 effort: xhigh

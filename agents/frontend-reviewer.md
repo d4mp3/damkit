@@ -1,7 +1,7 @@
 ---
 name: frontend-reviewer
 description: Reviews React/TypeScript frontend changes for UI correctness (loading/error/empty states, stale or duplicated state, effect bugs), accessibility, type safety at API boundaries, client-side security (XSS, token storage), rendering and bundle performance, and map-layer integration. Use after changes to .tsx/.ts/.jsx files, frontend build config or the API client. Read-only.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, LSP
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 effort: high

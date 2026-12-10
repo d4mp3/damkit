@@ -29,6 +29,18 @@ damkit adds stack knowledge, specialist agents and two optional steps; it never 
 - Tickets whose blockers are all done may run in parallel, one damkit:implementation-worker
   per ticket. Each worker commits on its own branch; review once after merging those branches.
 
+### Code Intelligence
+<!-- when: TypeScript or Python (languages covered by damkit's LSP servers) -->
+Prefer LSP over Grep/Read for code navigation — it's faster, precise, and avoids reading entire files:
+- `workspaceSymbol` to find where something is defined
+- `findReferences` to see all usages across the codebase
+- `goToDefinition` / `goToImplementation` to jump to source
+- `hover` for type info without reading the file
+
+Use Grep only when LSP isn't available or for text/pattern searches (comments, strings, config).
+
+After writing or editing code, check LSP diagnostics and fix errors before proceeding.
+
 ## Language
 - Conversation: <e.g. Polish>. Code, identifiers and comments: English.
 - UI copy: <language>, sentence case, <tone: e.g. informal vs formal address> <!-- when: a UI -->

@@ -47,6 +47,8 @@
     }
   },
   "enabledPlugins": {
-    "damkit@dampe": true
+    "damkit@dampe": true,
+    "typescript-lsp@claude-plugins-official": false,
+    "pyright-lsp@claude-plugins-official": false
   }
 }
