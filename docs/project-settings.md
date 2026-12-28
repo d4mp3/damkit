@@ -39,8 +39,9 @@ after each person accepts the folder's trust dialog.
 {
   "permissions": {
     "deny": ["Read(./.env)", "Read(./.env.*)", "Bash(git push --force *)", "Bash(git push -f *)",
-             "Bash(git reset --hard *)", "Bash(git clean *)"],
-    "ask":  ["Bash(git push *)", "Bash(gh pr create *)", "Bash(gh pr merge *)"]
+             "Bash(git reset --hard *)", "Bash(git clean *)", "Edit(./.claude/hooks/**)"],
+    "ask":  ["Bash(git push *)", "Bash(gh pr create *)", "Bash(gh pr merge *)",
+             "Edit(./.github/workflows/**)", "Edit(./.gitlab-ci.yml)", "Edit(./.pre-commit-config.yaml)"]
   },
   "hooks": {
     "PostToolUse": [{ "matcher": "Edit|Write",
@@ -66,6 +67,8 @@ Setup merges it into an existing file and adds the project's other secret files.
   ignored env files by name instead of `.env.*`, so Claude can still read the example.
 - **`ask`** puts you back in the loop, even in auto mode, before something leaves your machine:
   a push or a PR.
+- **The `Edit(...)` rules** keep Claude from making a check pass by changing the check: see
+  [Guarding the checks](#guarding-the-checks).
 - **Limits of rules:** they match tool calls, not intent. `Bash(git push --force *)` doesn't catch
   `git -C dir push --force`. `Read(./.env)` doesn't stop a script that opens the file; the sandbox does.
   A rule is a safety net, not a guarantee.
@@ -127,8 +130,9 @@ Design choices:
   mypy on a large untyped codebase.
 - **Exit 2, not 1.** Claude Code treats exit 1 as a non-blocking error and ends the turn anyway.
   Exit 2 sends Claude back, and only stderr reaches it.
-- **It can't loop forever.** After several blocks in a row without any tool call in between, Claude Code
-  lets the turn end.
+- **One repair cycle.** A stop that follows a block carries `stop_hook_active`. Errors still there
+  then don't block again: the turn ends and you see them as a message from the hook, because a
+  second failed attempt usually needs you, not a third.
 
 Are ruff and mypy enough for Python? For per-turn checks, yes:
 - ruff covers what flake8, isort, pyupgrade and parts of bandit used to.
@@ -138,6 +142,43 @@ Are ruff and mypy enough for Python? For per-turn checks, yes:
 For JS/TS, the equivalents are prettier (format), eslint (lint) and tsc (types), with biome replacing
 the first two where a project uses it. Slower or less frequent checks belong in pre-commit and CI:
 tests, dependency audit, secret scanning.
+
+## Guarding the checks
+
+A red check has a shortcut: make the check quieter instead of the code right. Claude rarely means
+to, but under "must be green" a `skip`, a `# noqa` or a deleted assertion is the cheapest fix. Three
+layers stop that, from the strictest:
+
+| Layer | What | Covers |
+|---|---|---|
+| Rules | `deny` on `.claude/hooks/`, `ask` on the CI and pre-commit config | the files that define the checks |
+| `check.sh` | reports changes that weaken a test or a check | test files and lint/type config, which Claude edits legitimately |
+| GitHub/GitLab | CODEOWNERS on tests, CI and `.claude/`, required checks on the default branch | everything, outside Claude's reach |
+
+**Rules.** Nothing in a normal ticket needs to change the hooks, so they are denied. CI files are
+real work (the `ci-pipelines` skill writes them), so they ask: you see the diff and decide. Test files
+get no rule, because writing tests is part of the job. An `Edit` rule matches Claude's edit tools,
+not `sed -i` or `cat >` in Bash; with the sandbox on, the same rules also block those writes.
+To change a hook yourself, edit it outside Claude or run `cp` from the plugin's assets.
+
+**`check.sh`.** Among the changes since the last commit it looks for:
+- added lines that skip or silence: `pytest.mark.skip`/`xfail`, `unittest.skip`, `it.skip`,
+  `.only`, `xit`, `# type: ignore`, `# noqa`, `# pyright: ignore`, `eslint-disable`, `@ts-ignore`,
+  `@ts-expect-error`, `@ts-nocheck`;
+- added `ignore`, `exclude`, `disable`, `skip`, `off` or `false` in `pyproject.toml`, `ruff.toml`,
+  `mypy.ini`, `setup.cfg`, `pytest.ini`, eslint, biome, tsconfig, jest or vitest config;
+- more `def test_`, `it(` or `test(` removed than added.
+
+The first time it sees one, it exits 2 with the list, and Claude either reverts it or keeps it and says
+in its answer which one and why. Each finding is reported once (the list lives in
+`.git/damkit-weakening-reported`), so a justified `noqa` doesn't block every later turn. It matches
+text, not intent: a weakened assertion (`== 42` → `is not None`) passes, which is what the
+`code-reviewer` checks for. Turn it off with the `check.sh` arguments, leaving out `weakening`.
+
+**Outside Claude.** The checks you can trust are the ones the agent can't change. A CODEOWNERS
+entry for `tests/`, the CI config and `.claude/`, with code-owner review required on the default
+branch, puts every change to them in front of you; required CI checks make the PR red whatever the
+hooks said. That is repository configuration, not Claude Code, so setup doesn't write it.
 
 ## Hooks, pre-commit and CI
 
@@ -186,4 +227,6 @@ credentials for your machine. Put them in user settings or `.claude/settings.loc
 - Try a hook by hand from the project root:
   - `echo '{"tool_input":{"file_path":"'$PWD'/src/x.py"}}' | .claude/hooks/format.sh; echo $?`
   - `.claude/hooks/check.sh </dev/null; echo $?`
-- The scripts are the project's copies: edit them freely, and rerunning setup won't overwrite them.
+  - `echo '{"stop_hook_active":true}' | .claude/hooks/check.sh; echo $?` (the repair cycle is over)
+- The scripts are the project's copies: edit them freely yourself (Claude can't, by the deny rule),
+  and rerunning setup won't overwrite them.

@@ -1,28 +1,38 @@
 #!/usr/bin/env bash
 # Stop hook: before Claude ends its turn, lint and type-check the files changed since the last
-# commit (tracked and new). Errors go to stderr and exit 2 sends Claude back to fix them; a clean
-# run, or no changed files, lets the turn end.
+# commit (tracked and new), and look for changes that weaken tests or checks (a skip, a noqa, a
+# removed test, a rule turned off). Findings go to stderr and exit 2 sends Claude back; a clean run,
+# or no changed files, lets the turn end.
 #
-# Usage: check.sh [tool ...]   tools: ruff mypy eslint biome tsc (default: every one the project uses)
+# Usage: check.sh [check ...]   checks: ruff mypy eslint biome tsc weakening
+#                               (default: all of them; a tool runs only if the project uses it)
+#
+# One repair cycle: when this stop already follows a block (stop_hook_active), remaining lint and
+# type errors no longer block, the user sees them instead. A weakening is reported to Claude once:
+# it either reverts it or keeps it and says why in its answer, which the user then reads.
 #
 # Only errors in the changed files count. Type checkers see the whole project, but a pre-existing
 # error in a file Claude didn't touch doesn't block the turn. The full test suite doesn't run here:
 # it would run after every answer. Tests belong to the test-runner agent and CI.
 
-cat >/dev/null  # the hook's JSON input isn't needed
+input=$(cat)
 
 ROOT=$(git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$ROOT" || exit 0
 . "$(dirname "$0")/lib.sh"
+active=$(printf '%s' "$input" | hook_stop_active)
+STATE="$(git rev-parse --absolute-git-dir)/damkit-weakening-reported"
 
-wanted=" ${*:-ruff mypy eslint biome tsc} "
+wanted=" ${*:-ruff mypy eslint biome tsc weakening} "
 want() { case "$wanted" in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 
 changed=$( { git diff --name-only --diff-filter=d HEAD 2>/dev/null; git ls-files --others --exclude-standard; } | sort -u)
-[ -n "$changed" ] || exit 0
+[ -n "$changed" ] || { rm -f "$STATE"; exit 0; }
 
+errors=$(mktemp) || exit 0
+trap 'rm -f "$errors"' EXIT
 failed=0
-report() { printf '%s\n%s\n\n' "$1" "$2" >&2; failed=1; }
+report() { printf '%s\n%s\n\n' "$1" "$2" >>"$errors"; failed=1; }
 
 # only_changed <tool output> <newline-separated paths>: keep the lines that report one of the paths
 # (mypy "path:line:", tsc "path(line,col)").
@@ -94,5 +104,59 @@ for dir in $(groups "$JS" package.json); do
   ) || failed=1
 done
 
-[ "$failed" = 0 ] || exit 2
-exit 0
+# Weakening: added lines that skip or silence a check, tests removed, rules turned off in the
+# lint/type/test config. Untracked files count as all added.
+weakened=""
+if want weakening; then
+  weakened=$( {
+    git diff HEAD -U0 --no-color --no-ext-diff 2>/dev/null
+    git ls-files --others --exclude-standard | while IFS= read -r f; do
+      [ -f "$f" ] && grep -Iq . "$f" 2>/dev/null || continue
+      printf 'diff --git a/%s b/%s\n+++ b/%s\n@@\n' "$f" "$f" "$f"; sed 's/^/+/' "$f"
+    done
+  } | awk '
+    function src(p) { return p ~ /\.(pyi?|[cm]?[jt]sx?|[cm]ts)$/ }
+    function cfg(p,  b) { b = p; sub(/.*\//, "", b)
+      return b ~ /^(pyproject\.toml|ruff\.toml|\.ruff\.toml|mypy\.ini|\.mypy\.ini|setup\.cfg|tox\.ini|pytest\.ini|\.flake8|biome\.jsonc?|tsconfig.*\.json|eslint\.config\..*|\.eslintrc.*|(jest|vitest)\.config\..*)$/ }
+    function test_def(l) { return l ~ /^[-+][ \t]*(async[ \t]+)?def[ \t]+test_/ || l ~ /^[-+][ \t]*(it|test)\(/ }
+    /^diff --git / { hdr = 1; path = ""; next }
+    hdr && /^@@/ { hdr = 0; next }
+    hdr { if ($0 ~ /^\+\+\+ b\//) path = substr($0, 7); next }
+    /^@@/ { next }
+    /^\+/ {
+      if (test_def($0)) added++
+      line = substr($0, 2)
+      if (src(path) && line ~ /pytest\.mark\.(skip|xfail)|pytest\.skip\(|unittest\.skip|#[ \t]*type:[ \t]*ignore|#[ \t]*noqa|#[ \t]*pyright:[ \t]*ignore|(^|[^A-Za-z0-9_.])(it|test|describe)\.(skip|only)\(|(^|[^A-Za-z0-9_.])x(it|describe|test)\(|eslint-disable|@ts-(ignore|expect-error|nocheck)/)
+        { gsub(/^[ \t]+/, "", line); printf "  %s: %s\n", path, line }
+      else if (cfg(path) && line ~ /ignore|exclude|disable|skip|deselect|"off"|\047off\047|[:= ][ \t]*false/)
+        { gsub(/^[ \t]+/, "", line); printf "  %s: %s\n", path, line }
+      next
+    }
+    /^-/ { if (test_def($0)) removed++ }
+    END { if (removed > added) printf "  %d test function(s) removed\n", removed - added }
+  ')
+fi
+
+# Report only what an earlier stop hasn't: Claude answered those then. The state file keeps all
+# current findings and lives in .git, outside the working tree.
+all=$weakened
+if [ -z "$all" ]; then rm -f "$STATE"
+elif [ -f "$STATE" ]; then weakened=$(printf '%s\n' "$all" | grep -vxF -f "$STATE")
+fi
+
+if [ "$active" = true ]; then
+  # Claude has had its repair cycle: let the turn end, but tell the user what is left. A new
+  # weakening isn't marked as reported, so the next turn's first stop raises it with Claude.
+  [ "$failed" = 0 ] || system_message "check.sh: errors remain after one repair attempt:
+$(cat "$errors")"
+  exit 0
+fi
+
+[ -z "$weakened" ] || printf '%s\n' "$all" >"$STATE"
+
+[ "$failed" = 0 ] && [ -z "$weakened" ] && exit 0
+[ "$failed" = 0 ] || cat "$errors" >&2
+[ -z "$weakened" ] || printf '%s\n%s\n%s\n' \
+  "These changes weaken tests or checks:" "$weakened" \
+  "Revert them, or keep them and say in your answer which ones and why. Each one is reported once." >&2
+exit 2

@@ -133,6 +133,10 @@ axes are reported separately and never merged or ranked together.
 - Don't create `CONTEXT.md` or `docs/adr/` up front, and remove Matt's skills the project doesn't
   need (e.g. `migrate-to-shoehorn` without TypeScript courses). Every unused skill description costs
   context on every turn.
+- Claude can't edit `.claude/hooks/` and asks before editing CI config. To update a hook, copy it
+  yourself. CODEOWNERS on tests, CI and `.claude/`, plus required CI checks on the default branch,
+  are yours to set in the repository: setup doesn't write them, and they are the only guard of the
+  checks that Claude can't get around.
 - LSP diagnostics come from the official `typescript-lsp` and `pyright-lsp` plugins, which you
   install once at user scope. damkit's settings don't enable, disable or install them.
 - Don't enable a second process framework such as superpowers. Its skills compete for the same

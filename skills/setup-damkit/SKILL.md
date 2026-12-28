@@ -105,14 +105,22 @@ on conflicts. Never touch `.claude/settings.local.json`.
   If the repo commits a `.env.example`, replace `Read(./.env.*)` with the ignored env files by name, so
   Claude can still read the example.
 - **Ask** before what leaves the machine: `git push`, opening and merging PRs.
+- **Guard the checks** against being weakened to make them pass: deny edits to `.claude/hooks/` and ask
+  before edits to the CI config and `.pre-commit-config.yaml` (the template lists GitHub and GitLab
+  paths: keep the ones the repo uses, add its other CI files). Ask, not deny, because CI changes are
+  real work too. Test files stay editable: `check.sh` reports weakened tests instead.
 - **Hooks**: copy `${CLAUDE_PLUGIN_ROOT}/skills/setup-damkit/assets/hooks/` (`lib.sh`, `format.sh`,
-  `check.sh`) to `.claude/hooks/` and make the two scripts executable. A script that already exists there
-  is the project's own copy: leave it, and ask before replacing it. The template registers them:
+  `check.sh`) to `.claude/hooks/` and make the two scripts executable, before writing the settings, whose
+  deny rule then blocks edits there. A script that already exists there is the project's own copy: leave
+  it, and to replace it give the user the `cp` command to run rather than working around the deny
+  rule. The template registers them:
   - `format.sh` on `PostToolUse` (`Edit|Write`) formats the edited file with the formatter the project
     already uses: ruff format or black for Python, prettier or biome for JS/TS/CSS/JSON.
   - `check.sh` on `Stop` lints and type-checks the files changed since the last commit (ruff, mypy,
     eslint or biome, tsc) and exits 2 on errors in those files, so Claude fixes them before ending
-    the turn. Tests don't run there.
+    the turn. Errors left after one repair attempt go to the user instead. It also reports, once each,
+    changes that weaken tests or checks (a skip, a `noqa`, a removed test, a rule turned off), which
+    Claude reverts or justifies in its answer. Tests don't run there.
 
   The scripts run only the tools the project depends on or configures, so they need no editing per
   stack. Tell the user which tools they will use here. If a tool is too slow or too noisy for every turn

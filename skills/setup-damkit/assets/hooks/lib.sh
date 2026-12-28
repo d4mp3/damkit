@@ -10,6 +10,24 @@ hook_file_path() {
   fi
 }
 
+# Whether this stop already follows a Stop-hook block ("true" or "false"), from the hook's JSON on stdin.
+hook_stop_active() {
+  if command -v jq >/dev/null 2>&1; then
+    jq -r '.stop_hook_active // false' 2>/dev/null
+  else
+    python3 -c 'import json,sys; print(str(json.load(sys.stdin).get("stop_hook_active",False)).lower())' 2>/dev/null
+  fi
+}
+
+# system_message <text>: hook JSON on stdout that shows <text> to the user (not to Claude).
+system_message() {
+  if command -v jq >/dev/null 2>&1; then
+    printf '%s' "$1" | jq -Rs '{systemMessage: .}'
+  else
+    printf '%s' "$1" | python3 -c 'import json,sys; print(json.dumps({"systemMessage": sys.stdin.read()}))'
+  fi
+}
+
 # nearest <file> <marker>: the closest directory at or above <file> that holds <marker>,
 # without leaving the repository root ($ROOT). Prints nothing and fails when there is none.
 nearest() {
