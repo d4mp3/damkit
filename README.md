@@ -10,7 +10,8 @@ damkit provides:
 - **skills**: technology knowledge and a few processes (risk review, learning on a task,
   building UI), loaded only when needed;
 - **a read-only hook** that technically blocks reviewers from changing the cluster, repo, database and files;
-- **LSP servers** for TypeScript and Python: diagnostics after every edit and symbol navigation;
+- **LSP use** in code agents and in the project `CLAUDE.md`, served by the official TypeScript and
+  Pyright plugins you install yourself;
 - **working patterns**: documentation (ADRs, `CLAUDE.md`), design system, a `CLAUDE.md` template for
   projects. This repo applies them to itself.
 
@@ -31,7 +32,7 @@ knowledge and specialized agents that plug into the steps of that process. How t
 6. [How to use: invocation](#how-to-use-invocation)
 7. [Workflows](#workflows)
 8. [Safety: the read-only hook](#safety-the-read-only-hook)
-9. [LSP servers](#lsp-servers)
+9. [LSP](#lsp)
 10. [Status line (optional)](#status-line-optional)
 11. [Documentation](#documentation)
 12. [Developing damkit](#developing-damkit)
@@ -61,7 +62,7 @@ A new project together with Matt's skills: [step-by-step setup](docs/workflows.m
 In short: plugin → `npx skills@latest add mattpocock/skills` → `/damkit:setup-damkit` (writes `CLAUDE.md` and `.claude/settings.json`)
 → `/setup-matt-pocock-skills`.
 
-**Requirements:** `python3` (hook), LSP servers on `PATH` (once per machine, [details](#lsp-servers)), and optionally the tools used by skills and agents:
+**Requirements:** `python3` (hook), optionally the LSP plugins ([details](#lsp)), and optionally the tools used by skills and agents:
 `kubeconform`, `kube-linter`, `hadolint`, `actionlint`, `trivy`, Playwright (UI screenshots).
 Agents check what is installed and don't assume the rest.
 
@@ -247,24 +248,26 @@ kubectl create clusterrolebinding claude-readonly --clusterrole=view \
 
 ---
 
-## LSP servers
+## LSP
 
-damkit registers two language servers in [`.lsp.json`](.lsp.json). After every file edit Claude gets type errors
-and missing imports (`Found N new diagnostic issues`, expand with `Ctrl+O`), and the `LSP`
-tool finds definitions and references by symbol.
+damkit doesn't ship or install language servers. It uses them when they are there: code agents
+(`implementation-worker`, the reviewers, `slice-tracer`) have the `LSP` tool, and `/damkit:setup-damkit`
+adds a **Code Intelligence** section to the project `CLAUDE.md` of a TypeScript or Python project.
+With a server, Claude gets type errors and missing imports after every edit and finds definitions
+and references by symbol.
 
-| Server | Files | Installing the binary (once per machine) |
+Install the official plugins yourself, once, in your own Claude Code (user scope), together with
+their binaries:
+
+| Plugin | Files | Binary (once per machine) |
 |---|---|---|
-| `typescript-language-server` | `.ts` `.tsx` `.mts` `.cts` `.js` `.jsx` `.mjs` `.cjs` | `npm install -g typescript-language-server typescript` |
-| `pyright-langserver` | `.py` `.pyi` | `uv tool install pyright` (or `pipx install pyright`, `npm install -g pyright`) |
+| `typescript-lsp@claude-plugins-official` | `.ts` `.tsx` `.js` `.jsx` … | `npm install -g typescript-language-server typescript` |
+| `pyright-lsp@claude-plugins-official` | `.py` `.pyi` | `uv tool install pyright` (or `pipx install pyright`, `npm install -g pyright`) |
 
-- The binary must be on the `PATH` of the shell `claude` starts from. A missing one shows up in `/plugin` → **Errors**
-  (`Executable not found in $PATH`). After installing, the next file edit is enough.
-- TypeScript uses `tsserver` from the project's `node_modules`, so types match the project's version.
-  Pyright reads `pyrightconfig.json` or `[tool.pyright]` in `pyproject.toml` and needs an active
+- damkit's project settings don't enable or disable these plugins, so your user-scope install
+  applies in every project.
+- Pyright reads `pyrightconfig.json` or `[tool.pyright]` in `pyproject.toml` and needs an active
   venv (`.venv` in the project directory) to resolve imports. In a Django project add `django-stubs`.
-- Disable the official `typescript-lsp` and `pyright-lsp` if you have them: two servers for the same
-  files duplicate diagnostics.
 
 ---
 
@@ -330,7 +333,6 @@ claude --plugin-dir .                    # live test
 .claude-plugin/
   plugin.json              # "damkit" plugin manifest
   marketplace.json         # "dampe" marketplace (source: ./)
-.lsp.json                  # LSP servers: TypeScript, Pyright
 agents/                    # 9 agents (roles)
 skills/                    # 19 skills (knowledge and processes)
   <name>/SKILL.md          #   instructions

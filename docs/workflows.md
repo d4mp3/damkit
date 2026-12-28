@@ -133,6 +133,8 @@ axes are reported separately and never merged or ranked together.
 - Don't create `CONTEXT.md` or `docs/adr/` up front, and remove Matt's skills the project doesn't
   need (e.g. `migrate-to-shoehorn` without TypeScript courses). Every unused skill description costs
   context on every turn.
+- LSP diagnostics come from the official `typescript-lsp` and `pyright-lsp` plugins, which you
+  install once at user scope. damkit's settings don't enable, disable or install them.
 - Don't enable a second process framework such as superpowers. Its skills compete for the same
   triggers. To disable it per project, add `"enabledPlugins": {"superpowers@claude-plugins-official": false}`
   to `.claude/settings.json`.

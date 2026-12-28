@@ -30,7 +30,7 @@ damkit adds stack knowledge, specialist agents and two optional steps; it never 
   per ticket. Each worker commits on its own branch; review once after merging those branches.
 
 ### Code Intelligence
-<!-- when: TypeScript or Python (languages covered by damkit's LSP servers) -->
+<!-- when: TypeScript or Python (covered by the official typescript-lsp and pyright-lsp plugins) -->
 Prefer LSP over Grep/Read for code navigation — it's faster, precise, and avoids reading entire files:
 - `workspaceSymbol` to find where something is defined
 - `findReferences` to see all usages across the codebase

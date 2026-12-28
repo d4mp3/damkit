@@ -1,6 +1,6 @@
 # ADR-0016: damkit ships LSP servers for TypeScript and Python in `.lsp.json`
 
-- Status: Accepted
+- Status: Superseded by [ADR-0035](0035-lsp-from-user-installed-plugins.md)
 - Date: 2026-11-14
 
 ## Context

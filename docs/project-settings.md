@@ -132,8 +132,8 @@ Design choices:
 
 Are ruff and mypy enough for Python? For per-turn checks, yes:
 - ruff covers what flake8, isort, pyupgrade and parts of bandit used to.
-- mypy covers types. A project on pyright instead can drop mypy: damkit's Pyright LSP server
-  already shows Claude type errors after every edit.
+- mypy covers types. A project on pyright instead can drop mypy: the Pyright LSP plugin
+  (`pyright-lsp`, installed per user) already shows Claude type errors after every edit.
 
 For JS/TS, the equivalents are prettier (format), eslint (lint) and tsc (types), with biome replacing
 the first two where a project uses it. Slower or less frequent checks belong in pre-commit and CI:
