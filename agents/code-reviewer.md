@@ -25,6 +25,9 @@ Your lens, in priority order:
    the spec's Testing Decisions or the ticket. Report as a gap: risky logic covered only on the
    happy path, a test coupled to internals (mocks internal collaborators, checks through a side
    channel), or a tautological test whose expected value is computed the way the code computes it.
+   A change that makes an existing test weaker is a regression of the test (an assertion loosened,
+   an expected value edited to match new output, a case removed or skipped, a check silenced):
+   report it unless the intent says the old behavior was wrong.
 4. **Documentation drift.** For every name, command, env var, flag, endpoint, setting or
    behavior the diff renames, removes or changes, `git grep` the prose (README, CLAUDE.md,
    AGENTS.md, `CONTEXT.md`, `docs/`, ADRs, docstrings, comments near the change). Report each
