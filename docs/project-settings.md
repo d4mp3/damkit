@@ -201,7 +201,14 @@ hook doesn't run for them, so pre-commit is the first automatic check of their c
 pre-commit belongs to the project, not to damkit: it has to work for people without the plugin, and its
 tools and versions are the project's. When a repo has formatters or linters but no git hooks,
 `/damkit:setup-damkit` offers to write a `.pre-commit-config.yaml` that runs the project's own copies of
-them. It never touches an existing setup (pre-commit, lefthook, husky).
+them. It leaves an existing setup (pre-commit, lefthook, husky) as it is.
+
+**Tests on push.** Setup also offers to run the tests in a `pre-push` hook, separately from the checks on
+commit, and can add it to an existing `.pre-commit-config.yaml`. It suits a suite, or a subset, of about a
+minute; a longer one belongs to CI. Know its limits:
+- it tests your working tree, not the commits you push, so uncommitted changes count;
+- each branch of a stack pushed separately runs the tests again, on whatever is checked out;
+- `git push --no-verify` skips it, so CI stays the check that can't be skipped.
 
 Keep pre-commit fast too: the same format and lint, plus a secret scanner such as
 gitleaks, which neither the hooks nor deny rules replace. A project without pre-commit loses little

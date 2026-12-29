@@ -139,11 +139,11 @@ axes are reported separately and never merged or ranked together.
    - the languages of the conversation, UI copy, docs and commit messages;
    - optional learning goals for `/damkit:mentor`;
    - the cluster, when the repo doesn't show it ("run by the ops team, details unknown" is a valid answer);
-   - whether to add a pre-commit config, when the repo has formatters or linters but no git hooks.
+   - whether to check format and lint on commit, and run the tests on push, when the repo doesn't yet.
 
    It writes `CLAUDE.md` and the shared `.claude/settings.json`, copies the format and check hooks
-   to `.claude/hooks/`, and lists the placeholders still open. If you said yes to pre-commit, it also
-   writes `.pre-commit-config.yaml`, and you run `pre-commit install` once per clone. What these settings do:
+   to `.claude/hooks/`, and lists the placeholders still open. If you said yes to checks on commit
+   or push, it also writes `.pre-commit-config.yaml`, and you run `pre-commit install` once per clone. What these settings do:
    [project-settings.md](project-settings.md).
 4. **You** run `/setup-matt-pocock-skills`. It sets up the tracker, the triage labels and the
    layout of `CONTEXT.md` and ADRs, and appends its block to the same `CLAUDE.md`.
