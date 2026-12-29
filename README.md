@@ -118,7 +118,7 @@ in two ways:
 | Isolation and parallelism | `/implement` per ticket with `/clear`, `/implement-spec` for the whole graph | `implementation-worker` (ticket frontier in a worktree, also as the implementer of `/implement-spec`), `test-runner`, `cluster-investigator`, `docs-researcher` |
 | Hard bugs | `/diagnosing-bugs` | `test-runner` (a loop that reproduces the bug), `cluster-investigator`, `postgres-reviewer` (EXPLAIN) |
 | Research | `/research` (a file with citations in the repo) | `docs-researcher` as the agent for questions about library versions |
-| Learning | `/teach`: multi-session, in a separate directory | `/damkit:mentor`: on a real task, `TODO(human)` |
+| Learning | `/teach`: multi-session, in a separate directory | `/damkit:mentor`: on a real task, or on a ticket in place of `/implement`, `TODO(human)` |
 | Documentation | `writing-for-agents` (`CLAUDE.md`, `AGENTS.md`, skills) | `documenting-code` (README, docstrings, comments, runbooks; what goes where) |
 | Prototype | `/prototype` (logic or UI variants) | `building-ui` builds the chosen structure for real, in the design system |
 | Agent safety | `git-guardrails-claude-code` (optional) | read-only hook for reviewers; both hooks work side by side |
@@ -159,7 +159,7 @@ Code exploration uses the built-in **`Explore`** agent.
 |---|---|---|
 | `ask` | `/damkit:ask <your situation>` | which workflow, agent or skill fits your situation: reads [`docs/workflows.md`](docs/workflows.md), checks what the project has set up, and walks you through the steps for your case. Questions about Matt's process go to `/ask-matt` |
 | `review-changes` | `/damkit:review-changes [fixed-point]`, after `/code-review` | **Risk** axis: routes the diff to the right reviewers **in parallel**, merges their results, verifies every critical/high finding itself and reports separately from Standards and Spec |
-| `mentor` | `/damkit:mentor [topic]` or "teach me…" | learning on a real task: mental model, `TODO(human)` tasks, graduated hints, summary, `LEARNING.md`. A multi-session learning plan: `/teach` |
+| `mentor` | `/damkit:mentor [topic, task or ticket]` or "teach me…" | learning on a real task: mental model, `TODO(human)` tasks, graduated hints, summary, `LEARNING.md`. On a ticket it replaces `/implement`: you split the ticket into tasks and write the parts with a new concept, test-first. A multi-session learning plan: `/teach` |
 | `knowledge-session` | `/damkit:knowledge-session [topic]`; runs only when you call it | questions and answers on a framework, architecture or engineering topic: how it works underneath, failure modes, trade-offs; ends with a knowledge note, new or appended to an existing one |
 | `to-research-questions` | `/damkit:to-research-questions <ticket>` before `/grill-with-docs`; runs only when you call it | QRSPI step: turns a ticket into questions about the current code with no trace of the intent, for a blind `/research` in a fresh session |
 | `to-design-discussion` | `/damkit:to-design-discussion` after `/grill-with-docs`; runs only when you call it | QRSPI step: a document of about 200 lines for review by the code owner before `/to-spec`; every pointer to code verified |

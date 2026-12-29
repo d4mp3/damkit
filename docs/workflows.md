@@ -36,6 +36,7 @@ and a name like **`damkit:test-runner`** means a subagent that Claude delegates 
 | A library or tool upgrade, a new technology | [Upgrade or new technology](#upgrade-or-new-technology) |
 | A decision worth recording | [Architecture decision](#architecture-decision) |
 | Learning something while doing a real task | [Learning on a task](#learning-on-a-task) |
+| Building a feature or project yourself, ticket by ticket, to learn from it | [Learning through a feature](#learning-through-a-feature) |
 | Understanding a topic through questions, with a note to keep | [Knowledge session](#knowledge-session) |
 | Bug reports and requests from other people | Matt's `/triage`. damkit has no part in it. |
 | Cleaning up the architecture | Matt's `/improve-codebase-architecture`. Knowledge skills give stack context for the chosen candidate. |
@@ -218,6 +219,7 @@ axes are reported separately and never merged or ranked together.
    one context window. See [the main flow](#the-main-flow), steps 1–3.
 2. **You** take the tickets whose blockers are closed:
    - one at a time: `/implement`, then `/clear` before the next ticket;
+   - one you want to learn from: [Learning through a feature](#learning-through-a-feature);
    - several at once: [Parallel tickets](#parallel-tickets);
    - all of them in one run: [Whole spec in one run](#whole-spec-in-one-run), instead of steps 3 and 4.
 3. **You** review each ticket's diff as in the main flow, steps 5–9, and close the ticket.
@@ -568,6 +570,32 @@ engineering, frontend.
 
 **Watch out:** say "just do it" and the mentor switches to normal mode. For a plan across many
 sessions, use `/teach` in a separate directory, and practice its milestones here with the mentor.
+
+## Learning through a feature
+
+**When:** you build a project or a larger feature and want to understand and write the important
+parts yourself, instead of reading a finished diff.
+
+1. **You** run `/grill-with-docs`, then `/to-spec`, then `/to-tickets`, as in
+   [the main flow](#the-main-flow), steps 1–3. In the grill, give your own answer before you ask for
+   Claude's recommendation: this is where you learn design.
+2. **You** pick a ticket whose blockers are closed. Nothing new to learn in it? Use `/implement`.
+   Otherwise, in a fresh session: `/damkit:mentor <ticket>, I want to understand <concept>`.
+3. **Claude** shows the code the ticket touches. **You** say what happens there today and what must change.
+4. **You** split the ticket into 2–5 tasks, each a behavior you can check. **Claude** reviews the split, and
+   you agree who writes which task.
+5. For each task **Claude** writes a failing test and the scaffolding, **you** write the code that
+   passes it, explain why it works, and **Claude** commits. Later you write the tests too.
+6. **Claude** goes through the acceptance criteria with you and runs the final checks and `/verify`.
+7. **You** run `/code-review main`, then `/damkit:review-changes main`, explain the important findings and fix those in your code.
+8. **Claude** ends with a summary and an entry in `LEARNING.md`, which the next session reads. **You**
+   close the ticket and `/clear`.
+
+**Watch out:**
+- Don't run `/implement` on a ticket you want to learn from: it writes all of the code.
+- Don't put every ticket through the mentor. It is much slower, so keep it for new concepts.
+- The tasks stay in the session and in the commits, not in the tracker. More than 5 means the ticket
+  is too large: split it with `/to-tickets`.
 
 ## Knowledge session
 
