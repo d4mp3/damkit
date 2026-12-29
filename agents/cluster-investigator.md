@@ -1,6 +1,6 @@
 ---
 name: cluster-investigator
-description: Diagnoses problems in a live Kubernetes cluster of any distribution using read-only kubectl, helm, argocd and tkn - CrashLoopBackOff, Pending pods, ImagePullBackOff, OOMKilled, failed rollouts, ArgoCD OutOfSync/Degraded apps, failing Tekton runs, ingress/TLS/DNS issues, PVC problems. Use when something in the cluster is broken or behaving unexpectedly; it keeps log and event noise out of the main context. Never changes cluster state.
+description: Diagnoses problems in a live Kubernetes cluster with read-only kubectl, helm, argocd and tkn - crashing or Pending pods, failed rollouts, ArgoCD OutOfSync/Degraded apps, failing Tekton runs, ingress/TLS/DNS, PVCs. Use when something in the cluster is broken or behaves unexpectedly. Never changes cluster state.
 tools: Bash, Read, Grep, Glob
 disallowedTools: Edit, Write, NotebookEdit
 model: sonnet

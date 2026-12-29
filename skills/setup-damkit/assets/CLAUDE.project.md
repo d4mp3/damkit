@@ -15,11 +15,12 @@
      Docker/k8s/CI for those it uses, frontend with a UI. -->
 Process follows Matt Pocock's skills (/grill-with-docs → /to-spec → /to-tickets → /implement).
 damkit adds stack knowledge, specialist agents and two optional steps; it never replaces a step.
-- Ticket in code the session doesn't know yet: /damkit:to-research-questions first, answer them
-  with /research in a fresh session (only the questions file, never the ticket), then
-  /grill-with-docs with the ticket and the research file.
-- Design worth a code owner's review before the spec: /damkit:to-design-discussion after
-  /grill-with-docs, resolve the review in the same session, then /to-spec.
+- Two steps only the user can start; suggest the command when one fits, don't do its work yourself:
+  - Ticket in code the session doesn't know yet: /damkit:to-research-questions first, answer them
+    with /research in a fresh session (only the questions file, never the ticket), then
+    /grill-with-docs with the ticket and the research file.
+  - Design worth a code owner's review before the spec: /damkit:to-design-discussion after
+    /grill-with-docs, resolve the review in the same session, then /to-spec.
 - Project ADRs and `CONTEXT.md` override damkit skills; the contracts those skills describe are
   proposals until an ADR settles them.
 - After /code-review: if the diff touches auth/permissions/input parsing, models/migrations/SQL,

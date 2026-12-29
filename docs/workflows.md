@@ -35,6 +35,7 @@ and a name like **`damkit:test-runner`** means a subagent that Claude delegates 
 | A library or tool upgrade, a new technology | [Upgrade or new technology](#upgrade-or-new-technology) |
 | A decision worth recording | [Architecture decision](#architecture-decision) |
 | Learning something while doing a real task | [Learning on a task](#learning-on-a-task) |
+| Understanding a topic through questions, with a note to keep | [Knowledge session](#knowledge-session) |
 | Bug reports and requests from other people | Matt's `/triage`. damkit has no part in it. |
 | Cleaning up the architecture | Matt's `/improve-codebase-architecture`. Knowledge skills give stack context for the chosen candidate. |
 | Whether to continue, `/clear`, `/compact` or `/handoff` | `/ask-matt` |
@@ -476,6 +477,20 @@ engineering, frontend.
 
 **Watch out:** say "just do it" and the mentor switches to normal mode. For a plan across many
 sessions, use `/teach` in a separate directory, and practice its milestones here with the mentor.
+
+## Knowledge session
+
+**When:** you want to understand how a framework, an architecture or a mechanism works, and keep
+a note of it, with no task to deliver.
+
+1. **You** run `/damkit:knowledge-session <topic>`, or paste your first question or notes after it.
+2. **Claude** explains the mechanism underneath, the failure modes it causes, and the solutions
+   with their trade-offs. **You** keep asking until it is clear.
+3. **You** ask for a summary. **Claude** confirms the target file and writes the note, or appends
+   to an existing one.
+
+**Watch out:** Claude writes nothing until you ask for the summary. To learn by doing a real task,
+use [Learning on a task](#learning-on-a-task).
 
 ---
 

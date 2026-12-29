@@ -1,6 +1,7 @@
 ---
 name: "to-design-discussion"
 description: "Turn a grilled conversation into a ~200-line design discussion for a code owner to review before coding: current state, end state, patterns, decisions, open questions."
+disable-model-invocation: true
 ---
 
 # To Design Discussion

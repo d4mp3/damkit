@@ -1,6 +1,6 @@
 ---
 name: "code-reading-map"
-description: "Write a code reading map (docs/reading-map*.md) of an unfamiliar repo, one of its modules, or one feature traced end to end: recon, entry points, domain data structures and verified vertical slices in reading order. Use for \"how do I read this code\", \"code map\", \"module map\", \"feature map\", \"walk me through the code of <feature>\", \"onboarding to this repo\", \"vertical slices\", \"where do I start reading\", \"jak czytać ten kod\", \"mapa kodu\", \"mapa modułu\", \"mapa funkcjonalności\", \"przeprowadź mnie przez kod <funkcjonalności>\", \"od czego zacząć czytanie projektu\". Not for a question about one function or file, nor a plain \"how does X work?\" that a chat answer settles."
+description: "Write a code reading map (docs/reading-map*.md) of an unfamiliar repo, one module, or one feature traced end to end. Use for \"how do I read this code\", \"where do I start reading\", \"code map\", \"walk me through the code of <feature>\", onboarding to a repo. Not for a question about one function or file, nor a \"how does X work?\" that a chat answer settles."
 argument-hint: "[module path or name | feature to trace; omit for the whole repo]"
 ---
 

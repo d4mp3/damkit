@@ -1,6 +1,7 @@
 ---
 name: "to-research-questions"
 description: "Turn a ticket (URL, path or description) into research questions about the current code, so a blind researcher can answer them without learning what is being built."
+disable-model-invocation: true
 ---
 
 # To Research Questions

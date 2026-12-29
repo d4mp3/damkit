@@ -1,6 +1,6 @@
 ---
 name: slice-tracer
-description: Traces one execution path (vertical slice) through a codebase from its trigger - an HTTP route, CLI command, queue consumer, scheduled job or framework hook - to its effects, and returns it as numbered file:line steps with the data touched, side effects, tests, breakpoints and framework traps. Use via the code-reading-map skill, or when a flow from one entry point must be traced across files with every step opened rather than guessed; it keeps the files it reads out of the main context. Read-only.
+description: Traces one execution path (vertical slice) from its trigger (route, command, consumer, job, framework hook) to its effects and returns numbered file:line steps with data, side effects, tests and traps. Use via the code-reading-map skill, or when a flow must be traced across files with every step opened rather than guessed. Read-only.
 tools: Read, Grep, Glob, Bash, LSP
 disallowedTools: Edit, Write, NotebookEdit
 model: sonnet

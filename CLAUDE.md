@@ -38,6 +38,11 @@ All text in the repo, including README and docs/, is in English (ADR-0018).
   whole body is worth loading on every matching file.
 - Skill `description` = when to use it (triggers, symptoms), never a summary of the workflow.
   Keep SKILL.md focused (≲150 lines) and move heavy reference into `references/`.
+- Every skill and agent description costs context in every session (ADR-0037). A skill that only the
+  user starts gets `disable-model-invocation: true`. Never set it on a skill that Claude or the
+  `CLAUDE.md` template starts (`review-changes`) or that an agent preloads (`review-standards`, the
+  knowledge skills): the flag blocks preloading too. Agents have no such flag, so keep their
+  descriptions short (≲350 characters).
 - Preload skills into agents by bare name (`skills: [review-standards]`), which is verified to work.
   Reference other plugin files as `${CLAUDE_PLUGIN_ROOT}/...`.
 - Plugin agents ignore `permissionMode`/`hooks`/`mcpServers`. A new read-only agent gets

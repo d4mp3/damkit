@@ -1,11 +1,8 @@
 ---
 name: knowledge-session
-description: >-
-  Interactive engineering deep-dive and knowledge-building session. Use when the
-  user wants to start a learning session about a framework, architecture, or
-  complex engineering topic, paste questions or notes to unpack what they don't
-  understand, or summarize a Q&A session into a structured personal knowledge
-  note (creating a new markdown file or appending to an existing one).
+description: "Deep-dive Q&A session on a framework, architecture or engineering topic, summarized at the end into a personal knowledge note (new or appended)."
+disable-model-invocation: true
+argument-hint: "[topic or first question]"
 ---
 
 # Interactive Engineering Knowledge Session

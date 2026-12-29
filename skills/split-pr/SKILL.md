@@ -1,6 +1,7 @@
 ---
 name: "split-pr"
 description: "Split a large branch or pull request into a stack of small PRs (stacked diffs with gh-stack): every PR but the last a reversible two-way door, the last one flipping a feature flag."
+disable-model-invocation: true
 ---
 
 # Split PR

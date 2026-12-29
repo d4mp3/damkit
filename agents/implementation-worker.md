@@ -1,6 +1,6 @@
 ---
 name: implementation-worker
-description: Implements one ticket or one clearly scoped task in an isolated git worktree. Use to work the ticket frontier in parallel - tickets from /to-tickets whose blockers are all done, one ticket per worker - or for an independent change with explicit acceptance criteria that needs no back-and-forth with the user. Do not use for exploratory work, design decisions, tickets that are still blocked, or changes tightly coupled to what the main session is doing.
+description: Implements one ticket or one clearly scoped task in an isolated git worktree. Use to work unblocked tickets from /to-tickets in parallel, one per worker, or for an independent change with explicit acceptance criteria. Not for exploratory work, design decisions, blocked tickets, or changes tightly coupled to what the main session is doing.
 tools: Read, Grep, Glob, Edit, Write, Bash, Skill, LSP
 model: inherit
 isolation: worktree
