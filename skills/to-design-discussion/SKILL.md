@@ -22,7 +22,7 @@ Collect what the design rests on:
 
 - The conversation itself, usually a `/grill-with-docs` session: the primary source.
 - The ticket, and any research file (`*-research.md`) the conversation used. If the user passed paths or a ticket reference as arguments, read them in full.
-- `CONTEXT.md` and the ADRs written or touched during the conversation.
+- `GLOSSARY.md` and the ADRs written or touched during the conversation.
 
 Done when you can list every decision the conversation reached and every question it left open.
 

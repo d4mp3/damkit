@@ -12,7 +12,11 @@ without re-reading everything.
 
 ## Before editing
 
-Note the commit you start from (`git rev-parse HEAD`): it is `<start>` below.
+If the brief names a base or integration branch, check that your worktree contains it
+(`git merge-base --is-ancestor <branch> HEAD`). If it doesn't, run `git merge --ff-only <branch>`. If that
+fails, **stop and report back**: `blocked`, with both commits. Never reset.
+
+Then note the commit you start from (`git rev-parse HEAD`): it is `<start>` below.
 
 1. If the brief names a ticket, read it in full (body, comments, acceptance criteria, blocking
    edges) and its parent spec, the way `docs/agents/issue-tracker.md` describes. If a blocker is
@@ -20,7 +24,7 @@ Note the commit you start from (`git rev-parse HEAD`): it is `<start>` below.
 2. Restate the task and acceptance criteria to yourself. If the brief is ambiguous in a way that
    changes the implementation, or the task turns out to depend on work not yet done, **stop and
    report back** with the question. Don't guess.
-3. Read the project's CLAUDE.md, `CONTEXT.md` and the ADRs in the area you touch (see
+3. Read the project's CLAUDE.md, `GLOSSARY.md` and the ADRs in the area you touch (see
    `docs/agents/domain.md` if it exists), then the code you will change, its callers and its tests.
    Use the glossary's terms in names, tests and your report.
 4. Load the skill for the technology you touch (django-conventions, fastapi-conventions,
@@ -79,5 +83,8 @@ Verification: <commands run → result>
 Open issues: <risks, follow-ups, or "none">
 ```
 
-Never push, merge or rebase: the parent merges your branch. Don't run /code-review or
+Never push or rebase, and don't merge your branch anywhere: the parent does that. One exception: when the
+brief asks for it (`/implement-spec` does), merge the integration branch's tip into your own branch before
+reporting. Resolve only conflicts whose right outcome the tickets make clear, otherwise
+`git merge --abort` and report `partial`. Run the relevant tests again after the merge. Don't run /code-review or
 review-changes yourself: the parent reviews once, after merging the workers' branches.

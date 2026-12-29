@@ -25,7 +25,7 @@ for what must happen always or never. Two signals help:
 | `~/.claude/settings.json` | you, every project on this machine | nothing (see [User settings](#what-stays-in-your-user-settings)) |
 | `.claude/settings.json` | everyone in the repo and cloud sessions (commit it) | deny/ask rules, hooks, the plugin |
 | `.claude/settings.local.json` | you, this project, not committed | nothing; your personal overrides go here |
-| `.claude/hooks/*.sh` | everyone (commit them) | `lib.sh`, `format.sh`, `check.sh` |
+| `.claude/hooks/*.sh` | everyone (commit them) | `lib.sh`, `format.sh`, `turn-start.sh`, `check.sh` |
 | `CLAUDE.md` / `CLAUDE.local.md` | the model / only you | the project instructions / your private notes |
 
 `deny` and `ask` rules apply as soon as the file exists. Hooks, the marketplace and the plugin apply
@@ -43,7 +43,10 @@ after each person accepts the folder's trust dialog.
     "ask":  ["Bash(git push *)", "Bash(gh pr create *)", "Bash(gh pr merge *)",
              "Edit(./.github/workflows/**)", "Edit(./.gitlab-ci.yml)", "Edit(./.pre-commit-config.yaml)"]
   },
+  "worktree": { "baseRef": "head" },
   "hooks": {
+    "UserPromptSubmit": [{
+      "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/turn-start.sh" }] }],
     "PostToolUse": [{ "matcher": "Edit|Write",
       "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh" }] }],
     "Stop": [{
@@ -69,6 +72,9 @@ Setup merges it into an existing file and adds the project's other secret files.
   a push or a PR.
 - **The `Edit(...)` rules** keep Claude from making a check pass by changing the check: see
   [Guarding the checks](#guarding-the-checks).
+- **`worktree.baseRef: "head"`** starts new worktrees, those of parallel workers included, from your local
+  `HEAD`. The default is the remote's default branch, where the tickets you merged locally a minute ago are
+  missing. Uncommitted changes are never carried over.
 - **Limits of rules:** they match tool calls, not intent. `Bash(git push --force *)` doesn't catch
   `git -C dir push --force`. `Read(./.env)` doesn't stop a script that opens the file; the sandbox does.
   A rule is a safety net, not a guarantee.
@@ -95,10 +101,10 @@ How it works:
 - **It doesn't lint.** An import added now is used by the next edit, so an "unused import" error after
   each edit is noise, and `--fix` would delete the import. Linting waits for the end of the turn.
 
-### The check hook: `Stop` → `check.sh`
+### The check hook: `UserPromptSubmit` → `turn-start.sh`, `Stop` → `check.sh`
 
-It runs when Claude is about to end its turn. It checks **the files changed since the last commit**,
-tracked and new:
+`check.sh` runs when Claude is about to end its turn. It checks **the files changed in this turn**,
+committed or not, tracked and new:
 
 | Files | Lint | Types |
 |---|---|---|
@@ -118,6 +124,11 @@ Stop:    clean → exit 0, you get the answer
 ```
 
 Design choices:
+- **Commits made in the turn count.** `/implement` commits before its turn ends, so comparing with the last
+  commit would find nothing. `turn-start.sh` records the commit the turn starts from in
+  `.git/damkit-turn-base-<session>`, and `check.sh` compares with it and removes it when the turn ends.
+  Commits made between turns, or pulled from the remote's default branch, don't count. Without the
+  record, only uncommitted changes are checked.
 - **Changed files only, errors in changed files only.** Type checkers see the whole project, but the
   script keeps only the lines that report a changed file. A pre-existing error in a file nobody touched
   doesn't block the turn. One in a file Claude edited does, so touching a legacy file means cleaning it.
@@ -161,7 +172,7 @@ get no rule, because writing tests is part of the job. An `Edit` rule matches Cl
 not `sed -i` or `cat >` in Bash; with the sandbox on, the same rules also block those writes.
 To change a hook yourself, edit it outside Claude or run `cp` from the plugin's assets.
 
-**`check.sh`.** Among the changes since the last commit it looks for:
+**`check.sh`.** Among the changes of the turn, committed or not, it looks for:
 - added lines that skip or silence: `pytest.mark.skip`/`xfail`, `unittest.skip`, `it.skip`,
   `.only`, `xit`, `# type: ignore`, `# noqa`, `# pyright: ignore`, `eslint-disable`, `@ts-ignore`,
   `@ts-expect-error`, `@ts-nocheck`;
@@ -247,7 +258,10 @@ credentials for your machine. Put them in user settings or `.claude/settings.loc
   `"disableAllHooks": true` in `.claude/settings.local.json` (it also turns off a custom status line).
 - Try a hook by hand from the project root:
   - `echo '{"tool_input":{"file_path":"'$PWD'/src/x.py"}}' | .claude/hooks/format.sh; echo $?`
-  - `.claude/hooks/check.sh </dev/null; echo $?`
+  - `.claude/hooks/check.sh </dev/null; echo $?` (uncommitted changes only)
   - `echo '{"stop_hook_active":true}' | .claude/hooks/check.sh; echo $?` (the repair cycle is over)
 - The scripts are the project's copies: edit them freely yourself (Claude can't, by the deny rule),
   and rerunning setup won't overwrite them.
+- Updating a project set up before `turn-start.sh` existed: copy `lib.sh`, `check.sh` and `turn-start.sh` from
+  the plugin's `skills/setup-damkit/assets/hooks/` yourself, then run `/damkit:setup-damkit` again to
+  register the new hook and `worktree.baseRef`.

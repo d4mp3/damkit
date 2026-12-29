@@ -27,13 +27,13 @@ For each piece of information, ask in this order:
 |---|---|---|
 | Why this non-obvious code is like this | a comment at that line | The *why* or the hazard, never the *what*. |
 | The contract of a public function or class | its docstring | Semantics the types don't show: units, CRS, invariants, side effects, raised errors. |
-| Domain vocabulary (what a term means, which synonyms to avoid) | `CONTEXT.md` | Owned by the domain-modeling skill and its format. Use its terms everywhere else. |
+| Domain vocabulary (what a term means, which synonyms to avoid) | `GLOSSARY.md` | Owned by the domain-modeling skill and its format. Use its terms everywhere else. |
 | A decision with alternatives | `docs/adr/NNNN-*.md` | Written via the domain-modeling skill, in its format. Never edited after acceptance; supersede it instead. |
 | What to build and why (spec, tickets) | the issue tracker | Via /to-spec and /to-tickets, as `docs/agents/issue-tracker.md` says. Not in `docs/`. |
 | How to run, test and deploy | `README.md` | A quickstart that CI actually executes, or at least the same commands CI runs. |
 | Facts an AI assistant needs | `CLAUDE.md` | Short (aim for under 100 lines), only what isn't inferable, with pointers instead of copies. |
 | How to operate or recover | `docs/runbooks/*.md` | Task-oriented, copy-pasteable commands, with a `Last verified:` date and tool versions. |
-| Longer domain explanation (forestry, GIS rules) | `docs/explanation/*.md` | Only what a glossary entry can't hold. Linked from `CONTEXT.md`, uses its terms, links to code instead of restating it. |
+| Longer domain explanation (forestry, GIS rules) | `docs/explanation/*.md` | Only what a glossary entry can't hold. Linked from `GLOSSARY.md`, uses its terms, links to code instead of restating it. |
 
 This follows the Diátaxis split: tutorials, how-to guides (runbooks), reference (generated),
 and explanation (ADRs, domain). Don't mix the modes in one page.

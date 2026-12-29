@@ -15,6 +15,7 @@ and a name like **`damkit:test-runner`** means a subagent that Claude delegates 
 | A repo without damkit or Matt's skills yet | [Set up a new project](#set-up-a-new-project) |
 | A small feature or bugfix that fits one session | [Everyday change](#everyday-change) |
 | A feature that needs a spec and spans several sessions | [Larger feature](#larger-feature) |
+| All tickets of a spec built in one run, without driving each one | [Whole spec in one run](#whole-spec-in-one-run) |
 | Several tickets with all their blockers closed | [Parallel tickets](#parallel-tickets) |
 | A repo you have to learn before working in it | [Reading an unfamiliar codebase](#reading-an-unfamiliar-codebase) |
 | One module of a repo you have to learn, or a map limited to it | [Reading an unfamiliar codebase](#reading-an-unfamiliar-codebase), with the module as the argument |
@@ -55,6 +56,8 @@ flowchart TD
   DD -.-> S
   G --> S["/to-spec"] --> T["/to-tickets"]
   T --> I["/implement, one ticket"]
+  T -.->|all tickets in one run| IS["/implement-spec"]
+  IS -.->|integration branch| TR
   T -.->|several tickets ready| W["implementation-worker × N"]
   W -.-> M["merge the workers' branches"]
   I --> TR["tests, lint, types"]
@@ -62,11 +65,11 @@ flowchart TD
   TR -.->|unclear failure| D["damkit:test-runner"]
   D -.->|diagnosis, fix| TR
   TR -->|green| V["/verify in the running app"]
-  V --> CR["/code-review"] --> RC["/damkit:review-changes"] --> C["commit"]
+  V --> C["commit on the branch"] --> CR["/code-review"] --> RC["/damkit:review-changes"] --> F["fixes, follow-up commit"]
 ```
 
 1. **You** run `/grill-with-docs` with the idea or the ticket. Claude interviews you and writes
-   `CONTEXT.md` (the project's glossary) and ADRs (records of decisions). damkit's knowledge
+   `GLOSSARY.md` (the project's glossary) and ADRs (records of decisions). damkit's knowledge
    skills suggest the questions and defaults typical for the stack: storage CRS, design system
    foundation, GitOps layout. `damkit:docs-researcher` answers questions that depend on a
    library version.
@@ -80,16 +83,19 @@ flowchart TD
    Keep steps 1–3 in one context window, without `/clear`.
 4. **You** run `/implement` for one ticket, and `/clear` before the next one. `/tdd` inside it
    writes a failing test, then the code. Knowledge skills load by themselves from the file paths.
-   Several tickets ready at once: [Parallel tickets](#parallel-tickets).
+   Several tickets ready at once: [Parallel tickets](#parallel-tickets). All of them in one go:
+   [Whole spec in one run](#whole-spec-in-one-run).
 5. **Claude** runs the final tests, linters and type checks as plain commands with short output, and fixes
    failures with an obvious cause. Only when many tests fail, the cause doesn't show or a test is
    flaky does it hand the failing command to **`damkit:test-runner`**, which keeps the logs out of your
    context and returns a diagnosis. Claude fixes it and runs the command again.
 6. **Claude** checks the change in the running app with `/verify`, a skill built into Claude Code
    (type it yourself if Claude doesn't start it). See [Check in the running app](#check-in-the-running-app).
-7. **You** review the diff against a *fixed point* (the branch or commit you compare with, usually
+7. **Claude** commits the work on its branch. `/code-review` compares commits (`git diff main...HEAD`), so
+   it doesn't see uncommitted changes.
+8. **You** review the diff against a *fixed point* (the branch or commit you compare with, usually
    `main`): `/code-review main`, then `/damkit:review-changes main`.
-8. **You** fix what the review found and commit. A fix that changes behavior goes through steps 5
+9. **You** decide what to fix, and the fixes go into a follow-up commit. A fix that changes behavior goes through steps 5
    and 6 again.
 
 ### Check in the running app
@@ -109,11 +115,18 @@ library with nothing to start.
 
 ### Review: three axes
 
+`/code-review` in these workflows is Matt's skill. Claude Code has its own skill of the same name, which looks
+for bugs and reports neither Standards nor Spec. Which one you get depends on how Matt's skills are installed:
+- with `npx skills add` into the project, `/code-review` is Matt's: a project skill replaces the built-in one;
+- as the `mattpocock-skills` plugin, type `/mattpocock-skills:code-review main`.
+
+A report without `## Standards` and `## Spec` headings came from the built-in one.
+
 | Axis | Run with | Asks |
 |---|---|---|
 | **Standards** | `/code-review` | Does the code follow the repo's documented standards? Any code smells? |
 | **Spec** | `/code-review` | Does the diff do what the ticket asked, no less and no more? |
-| **Risk** | `/damkit:review-changes` | What will break: correctness, regressions, test gaps, security, migration locks, deploy, UI states, stale docs and `CONTEXT.md`. |
+| **Risk** | `/damkit:review-changes` | What will break: correctness, regressions, test gaps, security, migration locks, deploy, UI states, stale docs and `GLOSSARY.md`. |
 
 Run the Risk axis when the diff touches auth, the database, infrastructure or the frontend. It
 always runs `code-reviewer`, and adds a specialist per kind of file: `security-reviewer`
@@ -147,9 +160,9 @@ axes are reported separately and never merged or ranked together.
    or push, it also writes `.pre-commit-config.yaml`, and you run `pre-commit install` once per clone. What these settings do:
    [project-settings.md](project-settings.md).
 4. **You** run `/setup-matt-pocock-skills`. It sets up the tracker, the triage labels and the
-   layout of `CONTEXT.md` and ADRs, and appends its block to the same `CLAUDE.md`.
+   layout of `GLOSSARY.md` and ADRs, and appends its block to the same `CLAUDE.md`.
 5. **You** run `/grill-with-docs` about the project itself: stack, CRS, design system foundation,
-   deployment. The first ADRs and `CONTEXT.md` come out of it.
+   deployment. The first ADRs and `GLOSSARY.md` come out of it.
 6. **You** run `/run-skill-generator` (built into Claude Code) once the app starts, if starting it takes
    a database, an env file or several steps. It records how to start the app in
    `.claude/skills/run-<name>/`, and `/verify` follows that recipe. Review and commit it. Then break
@@ -161,15 +174,18 @@ axes are reported separately and never merged or ranked together.
 **Watch out:**
 - Run step 3 before step 4. In the other order Matt's setup asks which file to create, and the
   `## Workflow` rules can end up apart from Matt's pointers.
-- Don't create `CONTEXT.md` or `docs/adr/` up front, and remove Matt's skills the project doesn't
+- Don't create `GLOSSARY.md` or `docs/adr/` up front, and remove Matt's skills the project doesn't
   need (e.g. `migrate-to-shoehorn` without TypeScript courses). Every unused skill description costs
   context on every turn.
 - `/verify` may record its own recipe in `.claude/skills/verify/SKILL.md`. Claude Code then also asks
   Claude to run it before each commit that changes more than docs or tests. If that is too slow for small
   commits, delete that file and keep the `run-<name>` recipe.
-- A project set up earlier keeps its old `## Workflow`, without the `/verify` line and with every final
-  test run delegated to `test-runner`: copy both lines from the
-  [template](../skills/setup-damkit/assets/CLAUDE.project.md).
+- A project set up earlier keeps its old `## Workflow`: compare it with the
+  [template](../skills/setup-damkit/assets/CLAUDE.project.md) and copy the lines on `/verify`, the final run,
+  the commit before `/code-review` and `/implement-spec`. Its hooks are updated by hand too: see
+  [project-settings.md](project-settings.md#adjusting-and-debugging).
+- A project that still has `CONTEXT.md`: `git mv CONTEXT.md GLOSSARY.md` (and `CONTEXT-MAP.md` to
+  `GLOSSARY-MAP.md`), and update Matt's skills. Since 1.3 they read only the new names.
 - Claude can't edit `.claude/hooks/` and asks before editing CI config. To update a hook, copy it
   yourself. CODEOWNERS on tests, CI and `.claude/`, plus required CI checks on the default branch,
   are yours to set in the repository: setup doesn't write them, and they are the only guard of the
@@ -188,9 +204,9 @@ axes are reported separately and never merged or ranked together.
 2. **You** run `/tdd` for one behavior, or `/implement` in the same session.
 3. **Claude** runs the final tests, linters and type checks (`damkit:test-runner` only for an unclear failure).
 4. **Claude** [checks the change in the running app](#check-in-the-running-app) with `/verify`.
-5. **You** run `/code-review main`, then `/damkit:review-changes main`. Without a ticket the Spec
+5. **Claude** commits on a branch. **You** run `/code-review main`, then `/damkit:review-changes main`. Without a ticket the Spec
    axis reports "no spec available", and that's fine.
-6. **You** fix and commit.
+6. **You** decide what to fix. The fixes go into a follow-up commit.
 
 **Watch out:** the cause of the bug isn't obvious? Switch to [Hard or intermittent bug](#hard-or-intermittent-bug).
 
@@ -202,8 +218,9 @@ axes are reported separately and never merged or ranked together.
    one context window. See [the main flow](#the-main-flow), steps 1–3.
 2. **You** take the tickets whose blockers are closed:
    - one at a time: `/implement`, then `/clear` before the next ticket;
-   - several at once: [Parallel tickets](#parallel-tickets).
-3. **You** review each ticket's diff as in the main flow, steps 5–8, and close the ticket.
+   - several at once: [Parallel tickets](#parallel-tickets);
+   - all of them in one run: [Whole spec in one run](#whole-spec-in-one-run), instead of steps 3 and 4.
+3. **You** review each ticket's diff as in the main flow, steps 5–9, and close the ticket.
 4. Repeat step 2 until no tickets are left.
 
 **Watch out:**
@@ -225,7 +242,7 @@ axes are reported separately and never merged or ranked together.
    the parent spec, writes tests first at the seams, and commits each small working step on its own
    branch. It reports `Status`, `Branch`, `Commits`, acceptance criteria and verification.
 3. **You** merge the workers' branches (`git merge <Branch>` for each report), then take
-   the merged diff once through [the main flow](#the-main-flow), steps 5–8: tests, `/verify`,
+   the merged diff once through [the main flow](#the-main-flow), steps 5–9: tests, `/verify`,
    `/code-review` and `/damkit:review-changes`. Many failures right after the merge are a job for
    `damkit:test-runner`.
 4. **You** close the tickets. The tickets they blocked form the next frontier: go back to step 1.
@@ -234,8 +251,39 @@ axes are reported separately and never merged or ranked together.
 - A worker that finds an open blocker or no agreed seams stops with `Status: blocked` instead of guessing.
 - Run `/verify` after the merge, not in the workers: worktrees started side by side share ports and the
   database, so one could end up checking another's app.
+- The next frontier must see the merged one. With `worktree.baseRef: "head"` in the project settings, workers
+  start from your local `HEAD`; without it they start from the remote's default branch, so push the merge there first.
 - Do overlapping tickets one at a time, even when neither formally blocks the other: shared files,
   or consecutive steps of one migration.
+
+## Whole spec in one run
+
+**When:** `/to-tickets` has split a spec into tickets, and you would rather have Claude run all of them than
+start each one. For tickets you want to steer or review one by one, use [Larger feature](#larger-feature).
+
+1. **You** start from the commit the work should build on and run Matt's `/implement-spec <spec>` in a fresh session.
+2. **Claude** reads the tickets as a graph, creates an *integration branch* and gives each ticket of the
+   frontier to a **`damkit:implementation-worker`** in its own worktree. The brief names the ticket and the
+   integration branch.
+3. **Each worker** checks that it starts from the integration branch, builds the ticket with `/tdd`, merges the
+   branch's tip into its own and reports.
+4. **Claude** has each finished branch merged into the integration branch and starts workers for the tickets
+   this unblocks, until none are left.
+5. **Claude** runs the final tests, linters and type checks on the integration branch. **You** or Claude
+   [check it in the running app](#check-in-the-running-app) with `/verify`.
+6. **Claude** runs `/code-review` once on the whole branch, then `/damkit:review-changes` on the same fixed
+   point. One worker fixes the findings you accept.
+7. **Claude** marks the PR ready or closes the tickets, and removes the worktrees. **You** merge the branch.
+
+**Watch out:**
+- Steps 5 and 6 beyond `/code-review` come from the `## Workflow` section of the project's `CLAUDE.md`, not from
+  Matt's skill. A project set up earlier doesn't have those lines: copy them from the
+  [template](../skills/setup-damkit/assets/CLAUDE.project.md).
+- A worker whose worktree can't be fast-forwarded to the integration branch reports `blocked`. Set
+  `worktree.baseRef` to `"head"` ([project-settings.md](project-settings.md)) and keep the integration branch
+  checked out in the main session.
+- The `Stop` hook doesn't run for the workers. pre-commit checks their commits, if the project has it.
+- The result is one large diff. Too large to review? [Split it](#splitting-a-large-pr).
 
 ## Reading an unfamiliar codebase
 
@@ -279,7 +327,7 @@ in it; or you need only one module of it, or one feature traced end to end.
 - A plain "how does X work?" doesn't start the skill. Ask for a feature map, or call it directly.
 - Each scope has its own file, and a run updates only the file of its scope: a module or feature
   run never touches the repo map. To update a map, run the skill again with the same argument.
-- The map isn't a glossary. Terms belong in `CONTEXT.md`, through `/grill-with-docs`.
+- The map isn't a glossary. Terms belong in `GLOSSARY.md`, through `/grill-with-docs`.
 
 ## Ticket in unfamiliar code
 
@@ -500,7 +548,7 @@ with the investigator supplying evidence.
 alternatives. All three must hold.
 
 1. **You** talk it through in `/grill-with-docs`, e.g. "do we store geometries in EPSG:2180 or 4326?"
-2. **Claude** (`domain-modeling`) writes `docs/adr/NNNN-….md` and adds new terms to `CONTEXT.md`.
+2. **Claude** (`domain-modeling`) writes `docs/adr/NNNN-….md` and adds new terms to `GLOSSARY.md`.
 3. **Claude** adds a one-line pointer to the ADR in `CLAUDE.md` and an `ADR-NNNN` comment next to
    the code it constrains (`documenting-code`).
 

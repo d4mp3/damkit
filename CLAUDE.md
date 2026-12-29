@@ -7,13 +7,14 @@ All text in the repo, including README and docs/, is in English (ADR-0018).
 - Validate manifests: `claude plugin validate .`
 - Guard hook tests: `python3 hooks/test_guard_readonly.py`
 - Reading-map pointer checker tests: `python3 skills/code-reading-map/scripts/test_check_pointers.py`
+- Project hook tests: `python3 skills/setup-damkit/scripts/test_check_hook.py`
 - Try the plugin without installing: `claude --plugin-dir .` (from any project dir: `--plugin-dir ~/dev/damkit`)
 - Refresh an installed copy: `claude plugin marketplace update dampe`
 
 ## Conventions
 - Process belongs to Matt Pocock's skills (ADR-0013): damkit has no own idea→ship flow, ADR
   format, glossary or multi-session teaching. A skill or agent description must not compete
-  with their triggers (`review`, ADRs, `CONTEXT.md`, study plans); plug into their steps instead
+  with their triggers (`review`, ADRs, `GLOSSARY.md`, study plans); plug into their steps instead
   (Risk axis after /code-review, frontier tickets for implementation-worker). Don't edit their skills.
 - damkit adds a process step only where Matt's flow has none, and the step hands its output to
   one of his (ADR-0015). Today these are the QRSPI steps: `to-research-questions` (ticket →

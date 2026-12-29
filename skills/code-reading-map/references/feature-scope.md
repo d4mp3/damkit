@@ -20,7 +20,7 @@ module's boundary.
 Keep the system to 2–3 sentences. Then gather the words the code uses for this feature; they
 are the search terms for step 2:
 
-- the glossary term and its synonyms in `CONTEXT.md`, the ADRs that mention it;
+- the glossary term and its synonyms in `GLOSSARY.md`, the ADRs that mention it;
 - UI copy, route names, task and command names, the feature flag that switches it;
 - the commits that built or changed it: `git log --oneline -i -E --grep '<term>|<synonym>' | head -20`,
   then `git show --stat <sha>` for the files each one touched.

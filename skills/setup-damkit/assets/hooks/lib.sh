@@ -19,6 +19,44 @@ hook_stop_active() {
   fi
 }
 
+# Id of the session from the hook's JSON on stdin, reduced to characters that are safe in a file name.
+hook_session_id() {
+  if command -v jq >/dev/null 2>&1; then
+    jq -r '.session_id // empty' 2>/dev/null
+  else
+    python3 -c 'import json,sys; print(json.load(sys.stdin).get("session_id",""))' 2>/dev/null
+  fi | tr -cd 'A-Za-z0-9_-'
+}
+
+# turn_base_file <session>: where the commit a session's turn started from is kept: in the git
+# directory, outside the working tree, one file per session.
+turn_base_file() { echo "$(git rev-parse --absolute-git-dir)/damkit-turn-base-${1:-none}"; }
+
+# start_turn <session>: record the current commit, unless the turn is already open: a subagent's report
+# or a message sent mid-turn must not move the start past commits check.sh hasn't seen. Records of
+# sessions that never finished a turn are dropped after a week.
+start_turn() {
+  local f
+  f=$(turn_base_file "$1")
+  find "$(dirname "$f")" -maxdepth 1 -name 'damkit-turn-base-*' -mtime +7 -delete 2>/dev/null
+  [ -s "$f" ] || git rev-parse --verify --quiet HEAD >"$f" || rm -f "$f"
+}
+
+# end_turn <session>: forget the start, so commits made between turns don't count.
+end_turn() { rm -f "$(turn_base_file "$1")"; }
+
+# turn_base <session>: the commit to compare with. The recorded one, or the point where the current
+# branch left it after a switch or a rebase; HEAD when nothing is recorded. Commits already on the
+# remote's default branch came with a pull, so they aren't this turn's work.
+turn_base() {
+  local base remote
+  base=$(cat "$(turn_base_file "$1")" 2>/dev/null)
+  [ -n "$base" ] && base=$(git merge-base "$base" HEAD 2>/dev/null) && [ -n "$base" ] || { echo HEAD; return; }
+  remote=$(git merge-base origin/HEAD HEAD 2>/dev/null) &&
+    git merge-base --is-ancestor "$base" "$remote" 2>/dev/null && base=$remote
+  echo "$base"
+}
+
 # system_message <text>: hook JSON on stdout that shows <text> to the user (not to Claude).
 system_message() {
   if command -v jq >/dev/null 2>&1; then

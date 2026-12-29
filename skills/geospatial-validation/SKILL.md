@@ -5,7 +5,7 @@ description: Use when building or changing tools that validate geospatial data -
 
 # Geospatial data validation
 
-The project's ADRs and CONTEXT.md win over this file. The contracts below (error record shape, exit codes, rule format) are defaults to propose while grilling or writing the spec, not facts: once the project records its own decision, follow that and use its terms (e.g. its word for a dataset, a rule or a finding) instead of the ones here.
+The project's ADRs and GLOSSARY.md win over this file. The contracts below (error record shape, exit codes, rule format) are defaults to propose while grilling or writing the spec, not facts: once the project records its own decision, follow that and use its terms (e.g. its word for a dataset, a rule or a finding) instead of the ones here.
 
 ## Principles
 

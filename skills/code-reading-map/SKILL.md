@@ -12,7 +12,7 @@ path (**vertical slice**) at a time, from its trigger to its effect. Never read 
 or from the leaves of the dependency graph up.
 
 The reader follows the map with the code open next to it, so every step is checked against the
-code before it goes in. If `CONTEXT.md` exists, read it first and use its vocabulary; the map
+code before it goes in. If `GLOSSARY.md` exists, read it first and use its vocabulary; the map
 lists data structures, not term definitions.
 
 **Scope.** Pick it from the argument and say in one line which you picked; ask when two fit.
@@ -107,7 +107,7 @@ before you write its step (`LSP` `goToDefinition` where a server covers the lang
 
 **Who traces.** A slice opens 5–15 files and leaves ~40 lines. Up to about 5 slices, trace them
 here; beyond that, one **`damkit:slice-tracer`** per slice, up to 5 in parallel. Give each only the
-entry point and its registration site, its group, the domain data table, the path to `CONTEXT.md`,
+entry point and its registration site, its group, the domain data table, the path to `GLOSSARY.md`,
 and what the scope's variant adds (a module's boundary, a feature's main entity). A report is a
 claim, not a fact: every slice, whoever traced it, is checked.
 
@@ -152,4 +152,4 @@ Tell the user the path, the scope, the number of slices, the one-hour path, and 
 `⚠ unverified` step. Suggest what comes next: reading with a debugger at each slice's breakpoints;
 `/damkit:to-research-questions <ticket>` for a ticket in this code (the map shows which areas it
 touches, the blind research still answers in a fresh session); `/damkit:mentor <topic>` on one
-slice; `/grill-with-docs` for terms the map uses that `CONTEXT.md` lacks.
+slice; `/grill-with-docs` for terms the map uses that `GLOSSARY.md` lacks.

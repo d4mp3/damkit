@@ -14,7 +14,8 @@
      auth/permissions/input parsing with a backend, models/migrations/SQL with a database,
      Docker/k8s/CI for those it uses, frontend with a UI. Keep the running-app line only when the
      project has something to run: a service, a UI, a CLI, a job. -->
-Process follows Matt Pocock's skills (/grill-with-docs → /to-spec → /to-tickets → /implement).
+Process follows Matt Pocock's skills (/grill-with-docs → /to-spec → /to-tickets → /implement,
+or /implement-spec for all tickets in one run).
 damkit adds stack knowledge, specialist agents and two optional steps; it never replaces a step.
 - Two steps only the user can start; suggest the command when one fits, don't do its work yourself:
   - Ticket in code the session doesn't know yet: /damkit:to-research-questions first, answer them
@@ -22,8 +23,14 @@ damkit adds stack knowledge, specialist agents and two optional steps; it never 
     /grill-with-docs with the ticket and the research file.
   - Design worth a code owner's review before the spec: /damkit:to-design-discussion after
     /grill-with-docs, resolve the review in the same session, then /to-spec.
-- Project ADRs and `CONTEXT.md` override damkit skills; the contracts those skills describe are
+- Project ADRs and `GLOSSARY.md` override damkit skills; the contracts those skills describe are
   proposals until an ADR settles them.
+- Commit the work on its branch before /code-review, also inside /implement: the review compares commits, so
+  uncommitted changes are invisible to it. Its fixed point is the commit the work started from. Fixes from
+  the review go into a follow-up commit.
+- /code-review here means Matt's skill, the one that reports `## Standards` and `## Spec`. If the skill list
+  has `mattpocock-skills:code-review`, call it by that full name: plain `code-review` is then Claude Code's
+  own bug review, which covers neither axis.
 - After /code-review: if the diff touches auth/permissions/input parsing, models/migrations/SQL,
   Docker/k8s/CI or frontend, run /damkit:review-changes on the same fixed point and report it
   as a separate `## Risk` section. Don't merge or rerank it with Standards and Spec.
@@ -38,6 +45,11 @@ damkit adds stack knowledge, specialist agents and two optional steps; it never 
   report what you tried, the last error and your best hypothesis.
 - Tickets whose blockers are all done may run in parallel, one damkit:implementation-worker
   per ticket. Each worker commits on its own branch; review once after merging those branches.
+  Name the branch it must start from in the brief.
+- /implement-spec: use damkit:implementation-worker for its implementer subagents, and tell each one the
+  integration branch and to merge its tip before reporting. After its /code-review and before the tickets are
+  closed or the PR is marked ready, the integration branch gets the same final run, /verify and
+  /damkit:review-changes as any other change.
 
 ### Code Intelligence
 <!-- when: TypeScript or Python (covered by the official typescript-lsp and pyright-lsp plugins) -->

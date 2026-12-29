@@ -5,7 +5,7 @@ description: Use when writing, testing, packaging or porting QGIS plugins or PyQ
 
 # QGIS plugins
 
-The project's ADRs and `CONTEXT.md` win over this file. The structure below is a default to propose
+The project's ADRs and `GLOSSARY.md` win over this file. The structure below is a default to propose
 while grilling, not a fact.
 
 ## Threads: the rule that crashes QGIS

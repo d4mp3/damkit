@@ -108,14 +108,14 @@ in two ways:
 | Area | Matt | damkit |
 |---|---|---|
 | Project setup | `/setup-matt-pocock-skills` | `/damkit:setup-damkit` writes `CLAUDE.md` before it: workflow, commands, languages, and `.claude/settings.json`: deny rules, check hooks, the plugin |
-| From idea to commit | `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` (with `/tdd`) | two optional steps in the gaps of the flow: `/damkit:to-research-questions` before the grill, `/damkit:to-design-discussion` before the spec |
-| Domain glossary | `CONTEXT.md` (`domain-modeling`) | skills use its terms |
+| From idea to commit | `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` (with `/tdd`), or `/implement-spec` for all tickets in one run | two optional steps in the gaps of the flow: `/damkit:to-research-questions` before the grill, `/damkit:to-design-discussion` before the spec |
+| Domain glossary | `GLOSSARY.md` (`domain-modeling`) | skills use its terms |
 | Decisions | ADRs in the `domain-modeling` format, written by `/grill-with-docs` | `code-reviewer` flags a missing ADR; knowledge skills suggest decisions typical for the stack |
 | Tracker, labels | `docs/agents/*.md` (`/setup-matt-pocock-skills`), `/triage` | the worker and `review-changes` read tickets according to `docs/agents/issue-tracker.md` |
 | Review | **Standards** and **Spec** axes (`/code-review`) | **Risk** axis (`/damkit:review-changes` + 5 reviewers) |
 | Check in the running app | none | the `CLAUDE.md` template has Claude run Claude Code's built-in `/verify` between the tests and `/code-review` |
 | Technology knowledge | none | Django, FastAPI, TS, React, UI, maps, PostGIS, geo validation, k8s, images, CI |
-| Isolation and parallelism | `/implement` per ticket with `/clear` | `implementation-worker` (ticket frontier in a worktree), `test-runner`, `cluster-investigator`, `docs-researcher` |
+| Isolation and parallelism | `/implement` per ticket with `/clear`, `/implement-spec` for the whole graph | `implementation-worker` (ticket frontier in a worktree, also as the implementer of `/implement-spec`), `test-runner`, `cluster-investigator`, `docs-researcher` |
 | Hard bugs | `/diagnosing-bugs` | `test-runner` (a loop that reproduces the bug), `cluster-investigator`, `postgres-reviewer` (EXPLAIN) |
 | Research | `/research` (a file with citations in the repo) | `docs-researcher` as the agent for questions about library versions |
 | Learning | `/teach`: multi-session, in a separate directory | `/damkit:mentor`: on a real task, `TODO(human)` |
@@ -135,7 +135,7 @@ In a session they have the `damkit:` prefix, e.g. `damkit:code-reviewer`.
 | Agent | When to use | Model | Effort | Writes? |
 |---|---|---|---|---|
 | `implementation-worker` | one ticket from the frontier (blockers closed) or one independent task with acceptance criteria. `/tdd` on the seams from the spec, a separate **git worktree**; commits on its own branch, never pushes. | inherit | from session | yes (in the worktree) |
-| `code-reviewer` | Risk axis: correctness, regressions, test gaps, **stale documentation and `CONTEXT.md`**, a missing ADR (smells and spec compliance are left to `/code-review`) | sonnet | high | no |
+| `code-reviewer` | Risk axis: correctness, regressions, test gaps, **stale documentation and `GLOSSARY.md`**, a missing ADR (smells and spec compliance are left to `/code-review`) | sonnet | high | no |
 | `security-reviewer` | endpoints, permissions, user input, uploads, secrets, CI, token handling and HTML in the frontend | inherit | xhigh | no |
 | `postgres-reviewer` | migrations, models, SQL, heavy ORM queries, spatial queries (PostGIS) | inherit | high | no |
 | `platform-reviewer` | Dockerfile, compose, k8s/Helm/Kustomize, ArgoCD, CI pipelines | inherit | high | no |
@@ -183,7 +183,7 @@ Code exploration uses the built-in **`Explore`** agent.
 | `kubernetes-manifests` | `kustomization.yaml`, `Chart.yaml`, `values*.yaml`, `k8s/`, `manifests/`, `argocd/`… |
 | `container-images` | `Dockerfile*`, `.dockerignore`, `compose*.yml` (Python/uv, GDAL, frontend images, multi-arch) |
 | `ci-pipelines` | `.github/workflows/`, `.gitlab-ci.yml`, `tekton/` |
-| `documenting-code` | writing READMEs, docstrings, comments, runbooks; decides what goes where (`CONTEXT.md`, ADR, tracker, `docs/`) |
+| `documenting-code` | writing READMEs, docstrings, comments, runbooks; decides what goes where (`GLOSSARY.md`, ADR, tracker, `docs/`) |
 | `review-standards` | preloaded into reviewers: finding severities, required evidence, format (hidden from the `/` menu) |
 
 ---
@@ -303,7 +303,7 @@ Approach: **document the "why", generate the "what", keep it current in review**
 | [`CLAUDE.md`](CLAUDE.md) | conventions for working on this repo |
 | [`skills/setup-damkit/assets/CLAUDE.project.md`](skills/setup-damkit/assets/CLAUDE.project.md) | `CLAUDE.md` template for projects, filled by `/damkit:setup-damkit` |
 | [`skills/setup-damkit/assets/settings.project.json`](skills/setup-damkit/assets/settings.project.json) | base of the project's shared `.claude/settings.json` |
-| [`skills/setup-damkit/assets/hooks/`](skills/setup-damkit/assets/hooks/) | `format.sh` (PostToolUse) and `check.sh` (Stop), copied to the project's `.claude/hooks/` |
+| [`skills/setup-damkit/assets/hooks/`](skills/setup-damkit/assets/hooks/) | `format.sh` (PostToolUse), `turn-start.sh` (UserPromptSubmit) and `check.sh` (Stop), copied to the project's `.claude/hooks/` |
 
 
 ---

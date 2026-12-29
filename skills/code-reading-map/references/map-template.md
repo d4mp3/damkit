@@ -86,7 +86,7 @@ Sections that depend on the scope:
 |---|---|---|---|
 | `Order` | `orders/models.py:20` | `status` (enum, see `:31`), `total` (minor units, int) | `Customer` 1–N, `OrderLine` 1–N |
 
-<Terms are defined in `CONTEXT.md`; link to it instead of defining them here.>
+<Terms are defined in `GLOSSARY.md`; link to it instead of defining them here.>
 
 ## Reading order
 

@@ -121,13 +121,15 @@ on conflicts. Never touch `.claude/settings.local.json`.
   paths: keep the ones the repo uses, add its other CI files). Ask, not deny, because CI changes are
   real work too. Test files stay editable: `check.sh` reports weakened tests instead.
 - **Hooks**: copy `${CLAUDE_PLUGIN_ROOT}/skills/setup-damkit/assets/hooks/` (`lib.sh`, `format.sh`,
-  `check.sh`) to `.claude/hooks/` and make the two scripts executable, before writing the settings, whose
+  `turn-start.sh`, `check.sh`) to `.claude/hooks/` and make the three scripts executable, before writing the settings, whose
   deny rule then blocks edits there. A script that already exists there is the project's own copy: leave
   it, and to replace it give the user the `cp` command to run rather than working around the deny
   rule. The template registers them:
   - `format.sh` on `PostToolUse` (`Edit|Write`) formats the edited file with the formatter the project
     already uses: ruff format or black for Python, prettier or biome for JS/TS/CSS/JSON.
-  - `check.sh` on `Stop` lints and type-checks the files changed since the last commit (ruff, mypy,
+  - `turn-start.sh` on `UserPromptSubmit` records the commit the turn starts from, for `check.sh`. The two
+    and `lib.sh` belong together: a project with an older copy replaces all three.
+  - `check.sh` on `Stop` lints and type-checks the files changed in the turn, committed or not (ruff, mypy,
     eslint or biome, tsc) and exits 2 on errors in those files, so Claude fixes them before ending
     the turn. Errors left after one repair attempt go to the user instead. It also reports, once each,
     changes that weaken tests or checks (a skip, a `noqa`, a removed test, a rule turned off), which
@@ -138,6 +140,8 @@ on conflicts. Never touch `.claude/settings.local.json`.
   (mypy on a large untyped codebase), list the wanted tools as arguments instead
   (`check.sh ruff eslint tsc`) and say why. How the hooks work, for the user:
   `${CLAUDE_PLUGIN_ROOT}/docs/project-settings.md`.
+- **Worktrees**: `worktree.baseRef: "head"` starts the worktrees of parallel workers from the local `HEAD`.
+  By default they start from the remote's default branch, without the tickets merged locally before them.
 - **Plugins**: keep `damkit@dampe` and its marketplace, so teammates and cloud sessions get damkit.
   Don't enable, disable or install the LSP plugins (`typescript-lsp`, `pyright-lsp` from
   `claude-plugins-official`): each user installs them in their own Claude Code, and a `false` here
@@ -162,8 +166,10 @@ Tell the user what comes next:
    wrote or changed it (then also run `pre-commit install`, once per clone). Deny and ask rules apply at once;
    the marketplace and plugins wait until each teammate trusts the folder.
 2. If `## Agent skills` is missing, run `/setup-matt-pocock-skills`: issue tracker, triage labels,
-   `CONTEXT.md` and ADR layout.
-3. Don't create `CONTEXT.md` or `docs/adr/` by hand: the first `/grill-with-docs` creates them, and
+   `GLOSSARY.md` and ADR layout.
+   A repo that still has `CONTEXT.md` or `CONTEXT-MAP.md`: suggest `git mv` to `GLOSSARY.md` or
+   `GLOSSARY-MAP.md`. Matt's skills read only the new names since their 1.3.
+3. Don't create `GLOSSARY.md` or `docs/adr/` by hand: the first `/grill-with-docs` creates them, and
    that is also where the `<decide in /grill-with-docs>` placeholders get settled.
 4. If starting the app takes a database, an env file or several steps, run `/run-skill-generator` once
    the app starts: it records the recipe that `/verify` follows. Skip it when there is nothing to run.

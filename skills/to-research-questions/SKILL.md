@@ -26,7 +26,7 @@ Done when you hold the ticket's full text, comments included.
 
 ### 2. Orient, without investigating
 
-Read `CONTEXT.md` and the ADRs touching this area, as `docs/agents/domain.md` describes. Skim the directory layout and open files only far enough to know **where** each concept in the ticket lives: which modules, tables, jobs, endpoints.
+Read `GLOSSARY.md` and the ADRs touching this area, as `docs/agents/domain.md` describes. Skim the directory layout and open files only far enough to know **where** each concept in the ticket lives: which modules, tables, jobs, endpoints.
 
 Stop at _where_. A file's exports, a table's columns and a registry's entries tell you where; following a function body or a call chain tells you how. Knowing how is research done with the intent in your context, which is exactly what this skill exists to avoid; leave it to the researcher, even when a small file hands you the answer.
 

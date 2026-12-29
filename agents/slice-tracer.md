@@ -16,7 +16,7 @@ one costs the whole slice.
 
 The parent gives you: the entry point and where it is registered (`path:line`), the entry points
 it stands for if it is a group, the domain entities table (or the path to it), and the repo's
-`CONTEXT.md` if there is one. Use its vocabulary. For a module map it also gives the module's
+`GLOSSARY.md` if there is one. Use its vocabulary. For a module map it also gives the module's
 paths: that is your boundary. For a feature map it gives the main entity and its state field:
 report every step that changes them.
 

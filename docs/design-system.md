@@ -23,7 +23,7 @@ A design system turns taste into **constraints in code**. A model that has
 
 ## Phase 0: decisions (one session with Claude, output: ADR)
 
-Best done in `/grill-with-docs`: the interview adds terms to `CONTEXT.md` and writes the ADR right away.
+Best done in `/grill-with-docs`: the interview adds terms to `GLOSSARY.md` and writes the ADR right away.
 
 1. Tell Claude about the product: who uses it (foresters, enthusiasts, students), on what (a phone
    in the field, a desktop in the office), what character (calm, content-focused, no marketing), what density

@@ -45,7 +45,7 @@ excluding lockfiles, generated code, snapshots and generated migrations (list th
 Assign every hunk to one layer. Use this order as a default, not a template; skip what the branch
 doesn't have:
 
-1. Docs, ADRs, `CONTEXT.md`.
+1. Docs, ADRs, `GLOSSARY.md`.
 2. Refactors of shared code that change no behavior.
 3. Schema and data models: additive migrations (new nullable columns, new tables, indexes).
 4. Business logic and API, unreachable while the flag is off.
@@ -73,7 +73,7 @@ Show the plan and stop. Run no git or `gh` command that writes anything until th
 
 | # | Branch | Base | Scope (files, hunks) | Door | LOC |
 |---|---|---|---|---|---|
-| 1/N | `<branch>/01-docs` | `<trunk>` | `docs/adr/…`, `CONTEXT.md` | Two-way | 80 |
+| 1/N | `<branch>/01-docs` | `<trunk>` | `docs/adr/…`, `GLOSSARY.md` | Two-way | 80 |
 | N/N | `<branch>/0N-enable-flag` | `<branch>/0(N-1)-…` | `settings.py`: flag default | One-way | 2 |
 
 Under the table: files split by hunk and which hunk goes where, excluded generated files, and the

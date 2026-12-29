@@ -30,10 +30,10 @@ Your lens, in priority order:
    report it unless the intent says the old behavior was wrong.
 4. **Documentation drift.** For every name, command, env var, flag, endpoint, setting or
    behavior the diff renames, removes or changes, `git grep` the prose (README, CLAUDE.md,
-   AGENTS.md, `CONTEXT.md`, `docs/`, ADRs, docstrings, comments near the change). Report each
+   AGENTS.md, `GLOSSARY.md`, `docs/`, ADRs, docstrings, comments near the change). Report each
    doc that now contradicts the code as **medium** if it is README, CLAUDE.md, AGENTS.md,
-   `CONTEXT.md` or a runbook (people and assistants act on these), and as **low** otherwise.
-   Code that uses a domain term in a sense `CONTEXT.md` contradicts, or a synonym it says to avoid, is drift too.
+   `GLOSSARY.md` or a runbook (people and assistants act on these), and as **low** otherwise.
+   Code that uses a domain term in a sense `GLOSSARY.md` contradicts, or a synonym it says to avoid, is drift too.
    Accepted ADRs are historical, so a changed decision needs a new superseding ADR, not an edit.
    Report a missing ADR only when the decision is hard to reverse, surprising without context,
    and the result of a real trade-off (all three). Don't ask for docs that would only restate the code.

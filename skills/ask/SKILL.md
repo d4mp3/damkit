@@ -72,6 +72,6 @@ If Matt's skills are absent, follow the "Without Matt's skills" section of the w
 
 - Don't start the workflow, run commands or edit files. If the user then says "do it", that is a
   new request: they can run the first step themselves or ask you to.
-- Use the terms of the workflows file and of the project's `CONTEXT.md`.
+- Use the terms of the workflows file and of the project's `GLOSSARY.md`.
 - When the docs and the project's `CLAUDE.md` `## Workflow` section disagree, the project wins:
   say so in the answer.

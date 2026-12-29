@@ -11,6 +11,10 @@ argument-hint: "[fixed-point]"
 breaks in production — wrong behavior, regressions, security holes, locking migrations, failed
 deploys, broken UI states. Don't repeat Standards or Spec findings, and don't merge the axes.
 
+If the review that ran before reported no `## Standards` and `## Spec`, it was Claude Code's bundled
+`/code-review`, not Matt's. Say so, and that those axes are still open: with Matt's skills installed as a
+plugin the command is `/mattpocock-skills:code-review <fixed-point>`.
+
 ## 1. Scope
 
 Use the same fixed point as the `/code-review` that ran before this, else the argument, else
@@ -46,7 +50,7 @@ Dispatch all selected reviewers **in one message** (parallel). Give each one:
 - the fixed point and the list of files relevant to its lens
 - the intent from step 2, and the ticket's acceptance criteria when there is one
 - known constraints (e.g. "table `observations` has ~40M rows", "runs on arm64 Pi")
-- the path to `CONTEXT.md` if it exists, so finding titles use the project's terms
+- the path to `GLOSSARY.md` if it exists, so finding titles use the project's terms
 
 Change is tiny (≤20 lines, one file, no security/DB/infra surface)? Review it yourself
 with the review-standards skill instead of dispatching.

@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# Stop hook: before Claude ends its turn, lint and type-check the files changed since the last
-# commit (tracked and new), and look for changes that weaken tests or checks (a skip, a noqa, a
-# removed test, a rule turned off). Findings go to stderr and exit 2 sends Claude back; a clean run,
-# or no changed files, lets the turn end.
+# Stop hook: before Claude ends its turn, lint and type-check the files changed in this turn,
+# committed or not, and look for changes that weaken tests or checks (a skip, a noqa, a removed test,
+# a rule turned off). Findings go to stderr and exit 2 sends Claude back; a clean run, or no changed
+# files, lets the turn end.
+#
+# The turn starts at the commit turn-start.sh recorded. Without that record (the hook isn't
+# registered) only the changes since the last commit are checked.
 #
 # Usage: check.sh [check ...]   checks: ruff mypy eslint biome tsc weakening
 #                               (default: all of them; a tool runs only if the project uses it)
 #
-# One repair cycle: when this stop already follows a block (stop_hook_active), remaining lint and
-# type errors no longer block, the user sees them instead. A weakening is reported to Claude once:
+# One repair cycle: when this stop already follows a block (stop_hook_active), whatever remains
+# no longer blocks, the user sees it instead. A weakening is reported to Claude once:
 # it either reverts it or keeps it and says why in its answer, which the user then reads.
 #
 # Only errors in the changed files count. Type checkers see the whole project, but a pre-existing
@@ -21,13 +24,16 @@ ROOT=$(git -C "${CLAUDE_PROJECT_DIR:-.}" rev-parse --show-toplevel 2>/dev/null) 
 cd "$ROOT" || exit 0
 . "$(dirname "$0")/lib.sh"
 active=$(printf '%s' "$input" | hook_stop_active)
+session=$(printf '%s' "$input" | hook_session_id)
+BASE=$(turn_base "$session")
 STATE="$(git rev-parse --absolute-git-dir)/damkit-weakening-reported"
 
 wanted=" ${*:-ruff mypy eslint biome tsc weakening} "
 want() { case "$wanted" in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 
-changed=$( { git diff --name-only --diff-filter=d HEAD 2>/dev/null; git ls-files --others --exclude-standard; } | sort -u)
-[ -n "$changed" ] || { rm -f "$STATE"; exit 0; }
+changed=$( { git diff --name-only --diff-filter=d "$BASE" 2>/dev/null; git ls-files --others --exclude-standard; } | sort -u)
+# A turn that only deletes files still has something to check: a test file may be among them.
+[ -n "$changed" ] || ! git diff --quiet "$BASE" 2>/dev/null || { rm -f "$STATE"; end_turn "$session"; exit 0; }
 
 errors=$(mktemp) || exit 0
 trap 'rm -f "$errors"' EXIT
@@ -109,7 +115,7 @@ done
 weakened=""
 if want weakening; then
   weakened=$( {
-    git diff HEAD -U0 --no-color --no-ext-diff 2>/dev/null
+    git diff "$BASE" -U0 --no-color --no-ext-diff 2>/dev/null
     git ls-files --others --exclude-standard | while IFS= read -r f; do
       [ -f "$f" ] && grep -Iq . "$f" 2>/dev/null || continue
       printf 'diff --git a/%s b/%s\n+++ b/%s\n@@\n' "$f" "$f" "$f"; sed 's/^/+/' "$f"
@@ -146,15 +152,17 @@ fi
 
 if [ "$active" = true ]; then
   # Claude has had its repair cycle: let the turn end, but tell the user what is left. A new
-  # weakening isn't marked as reported, so the next turn's first stop raises it with Claude.
-  [ "$failed" = 0 ] || system_message "check.sh: errors remain after one repair attempt:
+  # weakening isn't marked as reported: if it is still uncommitted, the next stop raises it with Claude.
+  [ -z "$weakened" ] || report "These changes weaken tests or checks:" "$weakened"
+  [ "$failed" = 0 ] || system_message "check.sh: problems remain after one repair attempt:
 $(cat "$errors")"
+  end_turn "$session"
   exit 0
 fi
 
 [ -z "$weakened" ] || printf '%s\n' "$all" >"$STATE"
 
-[ "$failed" = 0 ] && [ -z "$weakened" ] && exit 0
+[ "$failed" = 0 ] && [ -z "$weakened" ] && { end_turn "$session"; exit 0; }
 [ "$failed" = 0 ] || cat "$errors" >&2
 [ -z "$weakened" ] || printf '%s\n%s\n%s\n' \
   "These changes weaken tests or checks:" "$weakened" \

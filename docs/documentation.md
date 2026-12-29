@@ -21,14 +21,14 @@ Generate what can be generated from the code. Skip the rest.
 |---|---|---|---|
 | What it is, how to install and use it | `README.md` | people | [README](../README.md) |
 | Facts for the AI assistant | `CLAUDE.md` | model | [CLAUDE.md](../CLAUDE.md) |
-| Domain glossary: terms and synonyms we avoid | `CONTEXT.md` (skill `domain-modeling`) | both | (in projects) |
+| Domain glossary: terms and synonyms we avoid | `GLOSSARY.md` (skill `domain-modeling`) | both | (in projects) |
 | Decisions and their reasons | `docs/adr/NNNN-*.md` | both | `docs/adr/` (linked only from other ADRs) |
 | What we build and why: spec, tickets | issue tracker (`/to-spec`, `/to-tickets`) | both | (in projects) |
 | Configuration of Matt's skills: tracker, labels, document layout | `docs/agents/*.md` | model | (in projects) |
 | How to do or fix something | `docs/runbooks/*.md` | people under stress | (in homelab projects) |
 | How to work in a given area (workflow) | `docs/*.md` (how-to guides) | people | [design-system.md](design-system.md), [project-settings.md](project-settings.md), this file |
 | Visual UI contract | tokens + Storybook (generated from code) | both | [tokens.css](../skills/building-ui/assets/tokens.css) (starter) |
-| Longer domain explanations that don't fit in the glossary | `docs/explanation/*.md`, linked from `CONTEXT.md` | both | (in the forest platform) |
+| Longer domain explanations that don't fit in the glossary | `docs/explanation/*.md`, linked from `GLOSSARY.md` | both | (in the forest platform) |
 | Function or class contract | docstring | both | — |
 | Non-obvious "why" in code | comment next to the line | both | `hooks/guard_readonly.py` |
 
@@ -38,7 +38,7 @@ Generate what can be generated from the code. Skip the rest.
 |---|---|---|
 | A decision that is hard to reverse was made | new ADR | `/grill-with-docs` writes it along the way; outside it, skill `domain-modeling` |
 | A decision changes | new ADR that supersedes the old one; in the old one you change only the status | skill `domain-modeling` |
-| A new term, or a term changes meaning | entry in `CONTEXT.md` | `/grill-with-docs`, `domain-modeling`; `code-reviewer` flags drift |
+| A new term, or a term changes meaning | entry in `GLOSSARY.md` | `/grill-with-docs`, `domain-modeling`; `code-reviewer` flags drift |
 | Change of behavior, name, command, env variable | documentation update **in the same diff** | `code-reviewer` flags outdated documentation |
 | The model makes the same mistake a second time | one line in `CLAUDE.md` | — |
 | A document stopped being true and nobody will maintain it | you delete it | — |

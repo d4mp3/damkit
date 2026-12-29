@@ -45,7 +45,7 @@ Label every finding:
 Style, naming, formatting, documented conventions and code smells (duplication, speculative
 generality, feature envy…) belong to the Standards axis of `/code-review`, and spec
 compliance to its Spec axis. Report them only when they hide a bug. Name domain concepts with
-the terms from `CONTEXT.md` when it exists.
+the terms from `GLOSSARY.md` when it exists.
 
 ## Finding format
 
