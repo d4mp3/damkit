@@ -12,7 +12,8 @@
 ## Workflow
 <!-- when: always. In the review-changes line keep only the risk areas the project has:
      auth/permissions/input parsing with a backend, models/migrations/SQL with a database,
-     Docker/k8s/CI for those it uses, frontend with a UI. -->
+     Docker/k8s/CI for those it uses, frontend with a UI. Keep the running-app line only when the
+     project has something to run: a service, a UI, a CLI, a job. -->
 Process follows Matt Pocock's skills (/grill-with-docs → /to-spec → /to-tickets → /implement).
 damkit adds stack knowledge, specialist agents and two optional steps; it never replaces a step.
 - Two steps only the user can start; suggest the command when one fits, don't do its work yourself:
@@ -26,7 +27,15 @@ damkit adds stack knowledge, specialist agents and two optional steps; it never 
 - After /code-review: if the diff touches auth/permissions/input parsing, models/migrations/SQL,
   Docker/k8s/CI or frontend, run /damkit:review-changes on the same fixed point and report it
   as a separate `## Risk` section. Don't merge or rerank it with Standards and Spec.
-- Final test/lint/type run: delegate to damkit:test-runner.
+- Final run: run the tests, lint and type checks from `## Commands` yourself, with quiet flags and only the
+  end of the output (e.g. `pytest -q --tb=short 2>&1 | tail -n 40`; a pipe hides the exit code, so read
+  the summary line). Fix failures with an obvious cause and run again. Delegate to damkit:test-runner,
+  with the failing command, when many tests fail, the output doesn't show the cause, a test is flaky or CI is red.
+- Once that is green and before /code-review, check a change in runtime behavior in the running app
+  with /verify (can't start it yourself? ask the user to type it). Go through the flow that changed, as
+  its user would, and one neighboring flow that must not change. Report what you ran, what you
+  observed and what you did NOT check. After 3 failed attempts at the same problem, stop and
+  report what you tried, the last error and your best hypothesis.
 - Tickets whose blockers are all done may run in parallel, one damkit:implementation-worker
   per ticket. Each worker commits on its own branch; review once after merging those branches.
 

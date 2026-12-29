@@ -13,7 +13,7 @@
 #
 # Only errors in the changed files count. Type checkers see the whole project, but a pre-existing
 # error in a file Claude didn't touch doesn't block the turn. The full test suite doesn't run here:
-# it would run after every answer. Tests belong to the test-runner agent and CI.
+# it would run after every answer. Tests belong to the final run of a task and CI.
 
 input=$(cat)
 

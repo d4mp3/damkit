@@ -113,6 +113,7 @@ in two ways:
 | Decisions | ADRs in the `domain-modeling` format, written by `/grill-with-docs` | `code-reviewer` flags a missing ADR; knowledge skills suggest decisions typical for the stack |
 | Tracker, labels | `docs/agents/*.md` (`/setup-matt-pocock-skills`), `/triage` | the worker and `review-changes` read tickets according to `docs/agents/issue-tracker.md` |
 | Review | **Standards** and **Spec** axes (`/code-review`) | **Risk** axis (`/damkit:review-changes` + 5 reviewers) |
+| Check in the running app | none | the `CLAUDE.md` template has Claude run Claude Code's built-in `/verify` between the tests and `/code-review` |
 | Technology knowledge | none | Django, FastAPI, TS, React, UI, maps, PostGIS, geo validation, k8s, images, CI |
 | Isolation and parallelism | `/implement` per ticket with `/clear` | `implementation-worker` (ticket frontier in a worktree), `test-runner`, `cluster-investigator`, `docs-researcher` |
 | Hard bugs | `/diagnosing-bugs` | `test-runner` (a loop that reproduces the bug), `cluster-investigator`, `postgres-reviewer` (EXPLAIN) |
@@ -139,7 +140,7 @@ In a session they have the `damkit:` prefix, e.g. `damkit:code-reviewer`.
 | `postgres-reviewer` | migrations, models, SQL, heavy ORM queries, spatial queries (PostGIS) | inherit | high | no |
 | `platform-reviewer` | Dockerfile, compose, k8s/Helm/Kustomize, ArgoCD, CI pipelines | inherit | high | no |
 | `frontend-reviewer` | `.tsx`/`.ts`: UI states, effects, accessibility, types at the API boundary, XSS, design system consistency, performance, maps. Also takes **screenshots** if the UI is running. | inherit | high | no |
-| `test-runner` | tests, linters and type checks (pytest, vitest, playwright, tsc…) and failure diagnosis, without flooding the main context; the final run in `/implement`, hands hard cases over to `/diagnosing-bugs` | sonnet | medium | no |
+| `test-runner` | failing tests, linters and type checks (pytest, vitest, playwright, tsc…): many failures at once, an unclear cause, a flaky test, red CI. Diagnoses them without flooding the main context and hands hard cases over to `/diagnosing-bugs`. A routine run is a plain command, not this agent | sonnet | medium | no |
 | `cluster-investigator` | something is broken in the cluster: CrashLoop, Pending, ArgoCD OutOfSync, Tekton. Uses **read-only kubectl**. | sonnet | high | no |
 | `slice-tracer` | one execution path from its trigger (route, command, job, consumer, hook) to its effects, every step opened: `file:line` steps, data, side effects, tests, breakpoints, framework traps; used by `code-reading-map` | sonnet | high | no |
 | `docs-researcher` | the answer depends on a library or tool version: upgrade, new option, deprecations; also the agent for `/research` about libraries | sonnet | medium | no |

@@ -87,7 +87,8 @@ don't skip it, even when every answer is English.
 - New file: fill the template for the stack from steps 2–3. Its sections and some lines carry a
   `when:` comment: keep them only where it holds for this project, then drop every comment. Keep
   `## Workflow` as written, except that its review-changes line names only the risk areas the project
-  has: the section is how Matt's `/implement` learns when to call damkit's agents.
+  has, and a library with nothing to run drops the `/verify` line: the section is how Matt's
+  `/implement` learns when to call damkit's agents.
 - Existing file: add only the sections and command lines the stack needs and the file lacks, e.g. a
   frontend that appeared since the last run. When the file and the repo
   disagree (e.g. a test command CI no longer runs), ask instead of choosing.
@@ -153,5 +154,7 @@ Tell the user what comes next:
    `CONTEXT.md` and ADR layout.
 3. Don't create `CONTEXT.md` or `docs/adr/` by hand: the first `/grill-with-docs` creates them, and
    that is also where the `<decide in /grill-with-docs>` placeholders get settled.
+4. If starting the app takes a database, an env file or several steps, run `/run-skill-generator` once
+   the app starts: it records the recipe that `/verify` follows. Skip it when there is nothing to run.
 
 Running this skill again later is safe: it only fills what is missing.

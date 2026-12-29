@@ -124,7 +124,7 @@ Design choices:
 - **No tests.** The hook runs at the end of every turn, including turns where you only asked a question.
   A clean tree exits at once; the cost comes when files have changed: ruff takes milliseconds, mypy and
   tsc a few seconds with their caches. A full test suite on every answer would cost minutes. Tests are
-  for the `test-runner` agent and CI.
+  for the final run of a task and CI.
 - **Only tools the project uses.** Detection works as in `format.sh`. To run fewer tools, list them:
   `check.sh ruff eslint tsc`. Setup does that when a tool is too slow or noisy for every turn, e.g.
   mypy on a large untyped codebase.

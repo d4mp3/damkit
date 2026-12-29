@@ -57,9 +57,12 @@ flowchart TD
   T --> I["/implement, one ticket"]
   T -.->|several tickets ready| W["implementation-worker × N"]
   W -.-> M["merge the workers' branches"]
-  I --> TR["damkit:test-runner"]
+  I --> TR["tests, lint, types"]
   M --> TR
-  TR --> CR["/code-review"] --> RC["/damkit:review-changes"] --> C["commit"]
+  TR -.->|unclear failure| D["damkit:test-runner"]
+  D -.->|diagnosis, fix| TR
+  TR -->|green| V["/verify in the running app"]
+  V --> CR["/code-review"] --> RC["/damkit:review-changes"] --> C["commit"]
 ```
 
 1. **You** run `/grill-with-docs` with the idea or the ticket. Claude interviews you and writes
@@ -78,11 +81,31 @@ flowchart TD
 4. **You** run `/implement` for one ticket, and `/clear` before the next one. `/tdd` inside it
    writes a failing test, then the code. Knowledge skills load by themselves from the file paths.
    Several tickets ready at once: [Parallel tickets](#parallel-tickets).
-5. **`damkit:test-runner`** runs the final tests, linters and type checks, keeping the logs out
-   of your context.
-6. **You** review the diff against a *fixed point* (the branch or commit you compare with, usually
+5. **Claude** runs the final tests, linters and type checks as plain commands with short output, and fixes
+   failures with an obvious cause. Only when many tests fail, the cause doesn't show or a test is
+   flaky does it hand the failing command to **`damkit:test-runner`**, which keeps the logs out of your
+   context and returns a diagnosis. Claude fixes it and runs the command again.
+6. **Claude** checks the change in the running app with `/verify`, a skill built into Claude Code
+   (type it yourself if Claude doesn't start it). See [Check in the running app](#check-in-the-running-app).
+7. **You** review the diff against a *fixed point* (the branch or commit you compare with, usually
    `main`): `/code-review main`, then `/damkit:review-changes main`.
-7. **You** fix what the review found and commit.
+8. **You** fix what the review found and commit. A fix that changes behavior goes through steps 5
+   and 6 again.
+
+### Check in the running app
+
+Green tests say only that what they touch works. This step starts the app and uses it:
+
+- the flow that changed, the way its user would: browser, `curl`, the command line;
+- one neighboring flow that must not change;
+- a report of what was run, what was observed and what was **not** checked. Read the last part first:
+  it tells you what to try by hand.
+
+After three failed attempts at the same problem Claude stops and reports what it tried, the last error
+and its best hypothesis. Take it from there with [Hard or intermittent bug](#hard-or-intermittent-bug).
+
+Skip the step when nothing changes at runtime: docs, types only, a refactor inside a tested seam, a
+library with nothing to start.
 
 ### Review: three axes
 
@@ -124,7 +147,11 @@ axes are reported separately and never merged or ranked together.
    layout of `CONTEXT.md` and ADRs, and appends its block to the same `CLAUDE.md`.
 5. **You** run `/grill-with-docs` about the project itself: stack, CRS, design system foundation,
    deployment. The first ADRs and `CONTEXT.md` come out of it.
-6. A frontend comes next? [Build the design system](#building-a-design-system) before the first
+6. **You** run `/run-skill-generator` (built into Claude Code) once the app starts, if starting it takes
+   a database, an env file or several steps. It records how to start the app in
+   `.claude/skills/run-<name>/`, and `/verify` follows that recipe. Review and commit it. Then break
+   something on purpose and check that `/verify` notices.
+7. A frontend comes next? [Build the design system](#building-a-design-system) before the first
    screens. Then take the first feature through [Larger feature](#larger-feature) or
    [Everyday change](#everyday-change).
 
@@ -134,6 +161,12 @@ axes are reported separately and never merged or ranked together.
 - Don't create `CONTEXT.md` or `docs/adr/` up front, and remove Matt's skills the project doesn't
   need (e.g. `migrate-to-shoehorn` without TypeScript courses). Every unused skill description costs
   context on every turn.
+- `/verify` may record its own recipe in `.claude/skills/verify/SKILL.md`. Claude Code then also asks
+  Claude to run it before each commit that changes more than docs or tests. If that is too slow for small
+  commits, delete that file and keep the `run-<name>` recipe.
+- A project set up earlier keeps its old `## Workflow`, without the `/verify` line and with every final
+  test run delegated to `test-runner`: copy both lines from the
+  [template](../skills/setup-damkit/assets/CLAUDE.project.md).
 - Claude can't edit `.claude/hooks/` and asks before editing CI config. To update a hook, copy it
   yourself. CODEOWNERS on tests, CI and `.claude/`, plus required CI checks on the default branch,
   are yours to set in the repository: setup doesn't write them, and they are the only guard of the
@@ -150,10 +183,11 @@ axes are reported separately and never merged or ranked together.
 
 1. **You** describe the change. Still unclear? Run a short `/grill-with-docs` first.
 2. **You** run `/tdd` for one behavior, or `/implement` in the same session.
-3. **`damkit:test-runner`** runs the final tests, linters and type checks.
-4. **You** run `/code-review main`, then `/damkit:review-changes main`. Without a ticket the Spec
+3. **Claude** runs the final tests, linters and type checks (`damkit:test-runner` only for an unclear failure).
+4. **Claude** [checks the change in the running app](#check-in-the-running-app) with `/verify`.
+5. **You** run `/code-review main`, then `/damkit:review-changes main`. Without a ticket the Spec
    axis reports "no spec available", and that's fine.
-5. **You** fix and commit.
+6. **You** fix and commit.
 
 **Watch out:** the cause of the bug isn't obvious? Switch to [Hard or intermittent bug](#hard-or-intermittent-bug).
 
@@ -166,7 +200,7 @@ axes are reported separately and never merged or ranked together.
 2. **You** take the tickets whose blockers are closed:
    - one at a time: `/implement`, then `/clear` before the next ticket;
    - several at once: [Parallel tickets](#parallel-tickets).
-3. **You** review each ticket's diff as in the main flow, steps 5–7, and close the ticket.
+3. **You** review each ticket's diff as in the main flow, steps 5–8, and close the ticket.
 4. Repeat step 2 until no tickets are left.
 
 **Watch out:**
@@ -187,12 +221,16 @@ axes are reported separately and never merged or ranked together.
 2. **Each `damkit:implementation-worker`** works in its own git worktree. It reads its ticket and
    the parent spec, writes tests first at the seams, and commits each small working step on its own
    branch. It reports `Status`, `Branch`, `Commits`, acceptance criteria and verification.
-3. **You** merge the workers' branches (`git merge <Branch>` for each report), then run
-   `damkit:test-runner`, `/code-review` and `/damkit:review-changes` once, on the merged diff.
+3. **You** merge the workers' branches (`git merge <Branch>` for each report), then take
+   the merged diff once through [the main flow](#the-main-flow), steps 5–8: tests, `/verify`,
+   `/code-review` and `/damkit:review-changes`. Many failures right after the merge are a job for
+   `damkit:test-runner`.
 4. **You** close the tickets. The tickets they blocked form the next frontier: go back to step 1.
 
 **Watch out:**
 - A worker that finds an open blocker or no agreed seams stops with `Status: blocked` instead of guessing.
+- Run `/verify` after the merge, not in the workers: worktrees started side by side share ports and the
+  database, so one could end up checking another's app.
 - Do overlapping tickets one at a time, even when neither formally blocks the other: shared files,
   or consecutive steps of one migration.
 
@@ -321,9 +359,11 @@ independent PRs have to land on the trunk in a given order.
 2. **You** or Claude run `pnpm gen:api` to generate the TypeScript types and client from OpenAPI
    (`frontend-stack`). An API change that breaks the frontend now fails in `tsc`, not in production.
 3. **Claude** builds the view as in [New UI view](#new-ui-view).
-4. **You** review: `/code-review`, then `/damkit:review-changes`. It runs `security-reviewer` and
+4. **Claude** runs pytest and vitest, and Playwright for the critical flow.
+5. **Claude** [checks the feature in the running app](#check-in-the-running-app) with `/verify`, from the
+   view through the API to the database.
+6. **You** review: `/code-review`, then `/damkit:review-changes`. It runs `security-reviewer` and
    `postgres-reviewer` on the backend and `frontend-reviewer` on the UI.
-5. **`damkit:test-runner`** runs pytest and vitest, and Playwright for the critical flow.
 
 **Watch out:** in `/to-tickets` this is one vertical ticket covering API, types and view.
 
