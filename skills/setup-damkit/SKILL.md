@@ -52,6 +52,8 @@ Collect only what the model could not cheaply infer later:
   distribution, `ingressClassName`/`gatewayClassName` and `storageClassName` from manifests or
   infrastructure code (Terraform for EKS/GKE/AKS, k3s config, OpenShift `Route`s). The deployment layout is a
   decision: leave its placeholder. The cluster itself is a fact, asked in step 3 if the repo doesn't show it.
+- **Git hooks**: whether commits are already checked, as
+  `${CLAUDE_PLUGIN_ROOT}/skills/setup-damkit/references/pre-commit.md` lists.
 - **Language hints** for step 3: UI strings in components or i18n files, the language of README and
   docs, and the language of recent commit messages (`git log -20 --format=%s`).
 
@@ -77,7 +79,9 @@ Then ask the rest in one round, with the hints from step 2 as proposed answers:
 - the cluster, only if `## Deployment` applies and the repo didn't show it: distribution and node
   architectures, or who runs it. "Managed by the ops team, details unknown" is a full answer: write it
   as is, and reviewers then turn cluster-dependent risks into questions for that team instead of
-  assuming a cluster.
+  assuming a cluster;
+- whether to add a pre-commit config, only if `references/pre-commit.md` says to propose one: name the
+  checks it would run. A no is a full answer.
 
 The `## Language` section is what `building-ui`, `frontend-stack` and the QRSPI steps read, so
 don't skip it, even when every answer is English.
@@ -93,6 +97,9 @@ don't skip it, even when every answer is English.
   frontend that appeared since the last run. When the file and the repo
   disagree (e.g. a test command CI no longer runs), ask instead of choosing.
 - Keep it short: every line is loaded on every turn. Drop example values the project doesn't use.
+
+If the user wants pre-commit, write `.pre-commit-config.yaml` now, following
+`${CLAUDE_PLUGIN_ROOT}/skills/setup-damkit/references/pre-commit.md`: after step 5 every edit to it asks.
 
 ### 5. Write `.claude/settings.json`
 
@@ -148,7 +155,8 @@ skill when one of them arrives. Don't commit.
 
 Tell the user what comes next:
 
-1. Review `CLAUDE.md` and `.claude/settings.json` and commit them. Deny and ask rules apply at once;
+1. Review `CLAUDE.md` and `.claude/settings.json` and commit them, with `.pre-commit-config.yaml` if you
+   wrote one (then also run `pre-commit install`, once per clone). Deny and ask rules apply at once;
    the marketplace and plugins wait until each teammate trusts the folder.
 2. If `## Agent skills` is missing, run `/setup-matt-pocock-skills`: issue tracker, triage labels,
    `CONTEXT.md` and ADR layout.

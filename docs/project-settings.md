@@ -194,8 +194,16 @@ tool configuration (`pyproject.toml`, `eslint.config.js`), so the rules exist on
 | Fits | fast format, lint, types | fast format, lint, secret scan | everything, tests included |
 
 So keep pre-commit if your team uses it: it protects the commits people make, and it is the gate
-before history. With the hooks in place, Claude's commits rarely trip it, because the errors were fixed
-inside the turn. Keep pre-commit fast too: the same format and lint, plus a secret scanner such as
+before history. With the hooks in place, commits from the main session rarely trip it, because the
+errors were fixed inside the turn. Parallel `implementation-worker` agents are different: the `Stop`
+hook doesn't run for them, so pre-commit is the first automatic check of their commits.
+
+pre-commit belongs to the project, not to damkit: it has to work for people without the plugin, and its
+tools and versions are the project's. When a repo has formatters or linters but no git hooks,
+`/damkit:setup-damkit` offers to write a `.pre-commit-config.yaml` that runs the project's own copies of
+them. It never touches an existing setup (pre-commit, lefthook, husky).
+
+Keep pre-commit fast too: the same format and lint, plus a secret scanner such as
 gitleaks, which neither the hooks nor deny rules replace. A project without pre-commit loses little
 as long as CI runs the same checks: CI is the net that can't be skipped.
 
