@@ -139,7 +139,8 @@ axes are reported separately and never merged or ranked together.
    - the languages of the conversation, UI copy, docs and commit messages;
    - optional learning goals for `/damkit:mentor`;
    - the cluster, when the repo doesn't show it ("run by the ops team, details unknown" is a valid answer);
-   - whether to check format and lint on commit, and run the tests on push, when the repo doesn't yet.
+   - whether to check format and lint on commit, and run the tests on push, when the repo doesn't yet;
+   - whether to split a pre-commit hook that runs several checks from one script, when the repo has one.
 
    It writes `CLAUDE.md` and the shared `.claude/settings.json`, copies the format and check hooks
    to `.claude/hooks/`, and lists the placeholders still open. If you said yes to checks on commit

@@ -82,7 +82,9 @@ Then ask the rest in one round, with the hints from step 2 as proposed answers:
   assuming a cluster;
 - whether to add format and lint checks on commit, and tests on push, each only if
   `references/pre-commit.md` says to propose it: name the commands they would run. They are two separate
-  choices, and a no is a full answer.
+  choices, and a no is a full answer;
+- whether to split a pre-commit hook that calls a script running several checks into one hook per tool,
+  only if the repo has one.
 
 The `## Language` section is what `building-ui`, `frontend-stack` and the QRSPI steps read, so
 don't skip it, even when every answer is English.
@@ -99,7 +101,7 @@ don't skip it, even when every answer is English.
   disagree (e.g. a test command CI no longer runs), ask instead of choosing.
 - Keep it short: every line is loaded on every turn. Drop example values the project doesn't use.
 
-If the user wants either, write or extend `.pre-commit-config.yaml` now, following
+If the user wants any of these, write or extend `.pre-commit-config.yaml` now, following
 `${CLAUDE_PLUGIN_ROOT}/skills/setup-damkit/references/pre-commit.md`: after step 5 every edit to it asks.
 
 ### 5. Write `.claude/settings.json`

@@ -7,6 +7,9 @@ pre-commit covers the commits Claude's hooks don't see: the ones people make, an
 
 - The repo has `.pre-commit-config.yaml` but nothing runs tests on push → offer only the
   [pre-push tests](#tests-on-push), and add them to that file without changing its other hooks.
+- A hook in `.pre-commit-config.yaml` calls a script that runs several checks (e.g. `scripts/check.sh` with
+  ruff, pyright and pytest) → offer to [split it](#splitting-an-aggregate-script).
+  This goes before the pre-push offer above: the split decides where the tests run.
 - The repo has `lefthook.yml`, `.husky/`, `lint-staged` or `simple-git-hooks`, or `git config core.hooksPath`
   is set → it has its own mechanism: leave it as it is.
 - No formatter, linter or type checker in the project → nothing to run on commit; pre-push tests can still
@@ -44,6 +47,10 @@ repos:
         pass_filenames: false
 ```
 
+- One hook per tool, never a script that runs several, nor damkit's `.claude/hooks/check.sh`. Separate hooks
+  show which check failed, run only for the files they concern and can be skipped one at a time
+  (`SKIP=mypy`). damkit's script is made for the end of Claude's turn: it checks the whole working tree
+  instead of the staged files, and reports a weakened test only once, so a second commit would pass.
 - `pass_filenames: false` for a tool that runs in a subdirectory (the paths pre-commit passes are
   relative to the repo root) or checks a whole project (mypy, tsc).
 - mypy and tsc only when they take a few seconds: workers commit in small steps, and each commit waits.
@@ -87,12 +94,24 @@ Tell the user what the hook doesn't do: it tests the working tree, not the pushe
 changes count, and pushing a branch that isn't checked out tests the wrong code. That matters for a stack of
 PRs, where every branch pushed also runs the tests again. CI stays the check of what was pushed.
 
+## Splitting an aggregate script
+
+Show the user the hooks that would replace the script, and change the config only on a yes:
+
+1. Give each command in the script its own hook with the same arguments, except those the rules above
+   replace. Lint and format go on commit, a type checker too if it takes a few seconds, otherwise on
+   push. Tests go on push if they fit [the limit there](#tests-on-push), otherwise to CI.
+2. Setup lines become checks of their own or go away: `uv sync --locked` → a hook with `uv lock --check` for
+   `pyproject.toml` and `uv.lock`. Name every command that has no hook afterwards.
+3. Leave the script itself: CI or people may call it. Say where it is still used, and name the ADR or docs
+   that describe it as the gate, for the user to update.
+
 ## Check it and hand it over
 
 1. `pre-commit validate-config`, if pre-commit is installed.
 2. Don't run `pre-commit run --all-files`: the format hook would rewrite the whole repo. Suggest it to
    the user as a commit of its own.
-3. Tell the user to run `pre-commit install`, again if pre-push tests were added to an existing config. The hook lives in `.git/`, so everyone does it once per
+3. Tell the user to run `pre-commit install`, again if pre-push hooks were added to an existing config. The hook lives in `.git/`, so everyone does it once per
    clone; worktrees of that clone share it. A new worktree has no `node_modules`, so frontend
    hooks fail there until its dependencies are installed.
 4. If CI doesn't run the same checks, say so: `--no-verify` skips the hooks on commit and on push, CI can't be skipped.
